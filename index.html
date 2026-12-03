@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Приветствие</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #161b22;
+      color: #e6edf3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background-color: #1f2428;
+      padding: 24px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      text-align: center;
+      width: 300px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background-color: #0d1117;
+      color: #fff;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #2ea043;
+    }
+    #greeting {
+      margin-top: 16px;
+      font-size: 1.1em;
+      color: #58a6ff;
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Добро пожаловать</h2>
+    <input type="text" id="username" placeholder="Введите ваше имя">
+    <button onclick="greetUser()">Поприветствовать</button>
+    <div id="greeting"></div>
+  </div>
+
+  <script>
+    function greetUser() {
+      const nameInput = document.getElementById("username").value.trim();
+      const greetingBlock = document.getElementById("greeting");
+
+      if (nameInput) {
+        greetingBlock.textContent = `Привет, ${nameInput}! Рад видеть вас.`;
+      } else {
+        greetingBlock.textContent = "Привет, гость!";
+      }
+    }
+  </script>
+
+</body>
+</html>
