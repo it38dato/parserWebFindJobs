@@ -1,3 +1,196 @@
 Task:
+Перейти к поиску скрытого API для СберБанка
+Decision:
+- Перейди на страницу Вакансий в СберБанк, 
+- Нажми F12 -> перейди во вкладку Network -> включи фильтр Fetch/XHR (чтобы скрыть картинки и стили).
+- Нажми Ctrl + R (перезагрузить страницу) или пролистай страницу вниз и нажми кнопку «Показать ещё» (если она есть).
+- В списке запросов (колонка Name) кликай по строкам с названиями вроде vacancies, search, list или graphql, пока во вкладке Response / Preview справа не увидишь JSON со списком должностей.
+- Кликни по этой строке правой кнопкой мыши -> Copy -> Copy as cURL (bash) (или просто скопируй Request URL из вкладки Headers и пример ответа из Response).
+wslUbuntu$ python3 parserSber.py
+Всего свежих вакансий за последние 24 часа: 4
+Подходящих по ключевым словам: 3
+[2026-12-06 21:37 UTC] Сервис-менеджер по техническому обслуживанию объектов (г Хабаровск) | ЗП от: None | https://rabota.sber.ru/search/4591000
+[2026-12-06 18:56 UTC] Руководитель исследовательских проектов (Клиентский опыт, AI, персонализация) (г Москва) | ЗП от: None | https://rabota.sber.ru/search/4572173
+[2026-12-06 10:16 UTC] Руководитель проектов по оценке компетенций персонала  (г Москва) | ЗП от: None | https://rabota.sber.ru/search/4591208
+Task:
+Перейти к поиску скрытого API для Альфа-Банка
+Decision:
+wslUbuntu$ sudo mkdir -p /usr/local/share/ca-certificates/russian-trusted
+wslUbuntu$ sudo curl -k https://gu-st.ru -o /usr/local/share/ca-certificates/russian-trusted/russian_trusted_root_ca.crt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  3121  100  3121    0     0  21426      0 --:--:-- --:--:-- --:--:-- 21825
+wslUbuntu$ sudo curl -k https://gu-st.ru -o /usr/local/share/ca-certificates/russian-trusted/russian_trusted_sub_ca.crt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  3121  100  3121    0     0  23856      0 --:--:-- --:--:-- --:--:-- 24193
+wslUbuntu$ ls /usr/local/share/ca-certificates/russian-trusted/
+russian_trusted_root_ca.crt  russian_trusted_sub_ca.crt
+wslUbuntu$ sudo update-ca-certificates
+Updating certificates in /etc/ssl/certs...
+rehash: warning: skipping russian_trusted_sub_ca.pem,it does not contain exactly one certificate or CRL
+rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+rehash: warning: skipping russian_trusted_root_ca.pem,it does not contain exactly one certificate or CRL
+2 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+wslUbuntu$ sudo rm -rf /usr/local/share/ca-certificates/russian-trusted/russian_trusted_*
+wslUbuntu$ sudo curl -k https://gu-st.ru -o /usr/local/share/ca-certificates/russian-trusted/russian_trusted_root_ca.crt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  3121  100  3121    0     0  16641      0 --:--:-- --:--:-- --:--:-- 16870
+wslUbuntu$ sudo curl -k https://gu-st.ru -o /usr/local/share/ca-certificates/russian-trusted/russian_trusted_sub_ca.crt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  3121  100  3121    0     0  18946      0 --:--:-- --:--:-- --:--:-- 18915
+wslUbuntu$ sudo update-ca-certificates
+Updating certificates in /etc/ssl/certs...
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+wslUbuntu$ echo 'export REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt' >> ~/.bashrc
+wslUbuntu$ source ~/.bashrc
+wslUbuntu$ python3 parserAlfa.py
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/urllib3/connectionpool.py", line 700, in urlopen
+    httplib_response = self._make_request(
+  File "/usr/lib/python3/dist-packages/urllib3/connectionpool.py", line 383, in _make_request
+    self._validate_conn(conn)
+  File "/usr/lib/python3/dist-packages/urllib3/connectionpool.py", line 1029, in _validate_conn
+    conn.connect()
+  File "/usr/lib/python3/dist-packages/urllib3/connection.py", line 411, in connect
+    self.sock = ssl_wrap_socket(
+  File "/usr/lib/python3/dist-packages/urllib3/util/ssl_.py", line 449, in ssl_wrap_socket
+    ssl_sock = _ssl_wrap_socket_impl(
+  File "/usr/lib/python3/dist-packages/urllib3/util/ssl_.py", line 493, in _ssl_wrap_socket_impl
+    return ssl_context.wrap_socket(sock, server_hostname=server_hostname)
+  File "/usr/lib/python3.10/ssl.py", line 513, in wrap_socket
+    return self.sslsocket_class._create(
+  File "/usr/lib/python3.10/ssl.py", line 1100, in _create
+    self.do_handshake()
+  File "/usr/lib/python3.10/ssl.py", line 1371, in do_handshake
+    self._sslobj.do_handshake()
+ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1007)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/requests/adapters.py", line 439, in send
+    resp = conn.urlopen(
+  File "/usr/lib/python3/dist-packages/urllib3/connectionpool.py", line 756, in urlopen
+    retries = retries.increment(
+  File "/usr/lib/python3/dist-packages/urllib3/util/retry.py", line 576, in increment
+    raise MaxRetryError(_pool, url, error or ResponseError(cause))
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='job.alfabank.ru', port=443): Max retries exceeded with url: /api/vacancies?skip=0&take=50 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1007)')))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/e/Job/parserWebFindJobs/parserAlfa.py", line 22, in <module>
+    response = requests.get(url, params=params, headers=headers)
+  File "/usr/lib/python3/dist-packages/requests/api.py", line 76, in get
+    return request('get', url, params=params, **kwargs)
+  File "/usr/lib/python3/dist-packages/requests/api.py", line 61, in request
+    return session.request(method=method, url=url, **kwargs)
+  File "/usr/lib/python3/dist-packages/requests/sessions.py", line 544, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/usr/lib/python3/dist-packages/requests/sessions.py", line 657, in send
+    r = adapter.send(request, **kwargs)
+  File "/usr/lib/python3/dist-packages/requests/adapters.py", line 514, in send
+    raise SSLError(e, request=request)
+requests.exceptions.SSLError: HTTPSConnectionPool(host='job.alfabank.ru', port=443): Max retries exceeded with url: /api/vacancies?skip=0&take=50 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1007)')))
+wslUbuntu$ openssl s_client -showcerts -connect job.alfabank.ru:443 </dev/null 2>/dev/null | sudo awk '/BEGIN CERTIFICATE/,/END CERTIFICATE/{ if(/BEGIN CERTIFICATE/){a++}; out="/usr/local/share/ca-certificates/russian-trusted/alfa_"a".crt"; print >out }'
+wslUbuntu$ sudo rm -f /usr/local/share/ca-certificates/russian-trusted/russian_trusted_*.crt
+wslUbuntu$ sudo update-ca-certificates
+Updating certificates in /etc/ssl/certs...
+rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+3 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+wslUbuntu$ python3 parserAlfa.py
+Загружено 50 из 2081
+Загружено 100 из 2081
+Загружено 150 из 2081
+Загружено 200 из 2081
+Загружено 250 из 2081
+Загружено 300 из 2081
+Загружено 350 из 2081
+Загружено 400 из 2081
+Загружено 450 из 2081
+Загружено 500 из 2081
+Загружено 550 из 2081
+Загружено 600 из 2081
+Загружено 650 из 2081
+Загружено 700 из 2081
+Загружено 750 из 2081
+Загружено 800 из 2081
+Загружено 850 из 2081
+Загружено 900 из 2081
+Загружено 950 из 2081
+Загружено 1000 из 2081
+Загружено 1050 из 2081
+Загружено 1100 из 2081
+Загружено 1150 из 2081
+Загружено 1200 из 2081
+Загружено 1250 из 2081
+Загружено 1300 из 2081
+Загружено 1350 из 2081
+Загружено 1400 из 2081
+Загружено 1450 из 2081
+Загружено 1500 из 2081
+Загружено 1550 из 2081
+Загружено 1600 из 2081
+Загружено 1650 из 2081
+Загружено 1700 из 2081
+Загружено 1750 из 2081
+Загружено 1800 из 2081
+Загружено 1850 из 2081
+Загружено 1900 из 2081
+Загружено 1950 из 2081
+Загружено 2000 из 2081
+Загружено 2050 из 2081
+Загружено 2081 из 2081
+Всего свежих вакансий Альфа-Банка за последний день: 0
+Подходящих по ключевым словам: 0
+Task:
+Перейти к поиску скрытого API для Tinkkoff Банка
+Decision:
+wslUbuntu$ python3 testWebTbank.py
+Ключи в stores: ['environment', 'userAgent', 'media', 'actionTramvai', 'requestManager', 'router', 'pageError', 'appMeta', 'referrer', 'microfrontsMappings', 'boxy', 'tramvai_dcoFeatureToggle', 'confucius', 'featureToggle', 'instantMetrics', 'analytics', 'eventea', 'module', 'uiModulesConfig', 'ColorScheme', 'dcoTracking', 'mgm', 'notifications', 'timezone', 'customDiStore', 'citiesStore', 'vacancyDescriptionStore', 'vacanciesStore', 'rankingSessionStore', 'similarVacanciesStore', 'storyDescriptionsStore', 'userInformationStore', 'filtersStore', 'filterManagerStore', 'publisherFiltersInfoStore', 'lkkCandidateStore', 'webLkStore', 'predstavitelPublicationsStore', 'incomeCalculator']
+--- Найдено в ключе 'vacancyDescriptionStore' (размер 60) ---
+{"loading": false, "error": false, "vacancyDescription": {}}
+--- Найдено в ключе 'vacanciesStore' (размер 4802) ---
+{"loading": false, "error": false, "vacancies": [{"title": "Представитель", "subtitle": "Иркутская область (Бохан, Олонки, Александровское)", "category": "tcareer_work_with_clients", "regionId": "5-1Z1WYYO5S", "shortDescription": "Доставляйте продукты Т‑Банка клиентам и помогайте им знакомиться с нашими сервисами\n", "salary": "От 156 000 ₽", "cities": ["8eeed222-72e7-47c3-ab3a-9a553c31cf72"], "tags": ["Разъездной", "Без опыта"], "urlSlug": "2bcaa45b-ecc3-4b14-a813-b911136e6e70", "seoSlug": "predstavitel", "source": "publisher", "backend": "publisher", "redirectUrl": null, "isPredstavitel": true}, {"title": "ML-продакт-менеджер", "category": "tcareer_it", "shortDescription": "Создаем AI-продукты и инструменты на базе ML для клиентов и сотрудников. Ищем продакт-менеджеров в разные направления ", "cities": ["8eeed222-72e7-47c3-ab3a-9a553c31cf72"], "tags": ["Middle", "Senior", "Более 5 лет", "5/2"], "urlSlug": "019e6474-1510-7a52-99a0-f88c6eadcb69", "seoSlug": "ml-product-manager", "source": "publisher", "backend": "publisher", "redirectUrl": null, "isPredstavitel": false}, {"title": "Продакт-менеджер", "category": "tcareer_it", "shortDescription": "Развивай продукты для миллионов кли
+--- Найдено в ключе 'similarVacanciesStore' (размер 42) ---
+{"loading": false, "similarVacancies": []}
+wslUbuntu$ python3 parserTbank.py
+Загружено вакансий со страницы: 10
+Подходящих вакансий: 10
+
+• Старший ML-инженер [Middle, Senior, 5/2] | ЗП: не указана | https://www.tbank.ru/career/it/vacancy/irkutsk/starshij-ml-inzhener/0cd44961-a536-42f1-97d3-20c84af793ba/
+• Стажер-разработчик Scala [Стажер, Без опыта, 5/2] | ЗП: не указана |  https://t.tb.ru/scalastart
+• Главный механик ЦОД  [Удаленный, Middle, Senior] | ЗП: не указана | https://www.tbank.ru/career/it/vacancy/irkutsk/glavnyj-mehanik-cod-p-dobrograd/3bf2aa5e-637f-4c43-9c04-68a49896d00a/
+• Руководитель группы LLM-агента поддержки [Гибрид, Senior, Lead, Более 5 лет, 5/2] | ЗП: не указана | https://www.tbank.ru/career/it/vacancy/irkutsk/IT Team Lead/3d187fff-433e-4533-8840-970d220c4ca9/
+• Стажер-разработчик .NET [Стажер, Без опыта, 5/2] | ЗП: не указана | https://t.tb.ru/dotnetstart
+• SRE в Центр обработки данных — S3aaS [Гибрид, Middle, Senior, 5/2] | ЗП: не указана | https://www.tbank.ru/career/it/vacancy/irkutsk/sre-s3-as-a-service/4661a5f0-a935-41d6-85ad-8d4c8f0c29c8/
+• Site Reliability Engineer — SRE [Удаленный, Middle, Senior, 5/2] | ЗП: не указана | https://www.tbank.ru/career/it/vacancy/irkutsk/sre/5241ff37-53cc-4dcd-a9a0-21470896383a/
+• Frontend-разработчик — React [Удаленный, Senior] | ЗП: не указана | https://www.tbank.ru/career/it/vacancy/irkutsk/frontend-developer-react/637c5c46-2c90-4c0b-aef2-42a4ad2addb3/
+• Стажер SRE-инженер [Стажер, Без опыта, 5/2] | ЗП: не указана | https://l.tbank.ru/vac_sre
+• Разработчик 1С: БП [Удаленный, Гибрид, Middle, Senior, 1 – 5 лет, Более 5 лет, 5/2] | ЗП: не указана | https://www.tbank.ru/career/it/vacancy/irkutsk/1c-razrabotchik-bp/66bb3883-0ead-4b0b-8eb6-ed66e7fd17c0/
+Task:
+Перейти к поиску скрытого API для vtb Банка
+Decision:
+wslUbuntu$ python3 testWebVtb.py
+Вакансии найдены прямо в __NEXT_DATA__!
+
+ru", "originalCompanyName": "vtb", "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}, "client": {}}, "companyName": "vtb", "fallback": {"/vtb-federal-campaign/vacancies": {"items": [{"id": "140209808", "premium": false, "name": "Мобильный банкир", "department": {"id": "vtb-4181-rbiz", "name": "Банк ВТБ (ПАО), Розничный бизнес"}, "has_test": false, "response_letter_required": false, "area": {"id": "237", "name": "Сочи", "url": "https://api.hh.ru/areas/237"}, "salary_range": {"from": 91000, "to": null, "currency": "RUR", "gross": true, "mode": {"id": "MONTH", "name": "За месяц"}, "frequency": {"id": "TWICE_PER_MONTH", "name": "Два раза в месяц"}}, "type": {"id": "open", "name": "Открытая"}, "address": null, "response_url": null, "sort_point_distance": null, "published_at": "2026-12-07T13:08:30+0300", "created_at": "2026-12-07T13:08:30+0300", "archived": false, "branding": {"type": "MAKEUP", "tariff": null}, "show_logo_in_search": true, "show_contacts": false, "closed_for_applicants": false, "extra_labels": [], "labels": [{"id": "vacancy-label-no-resume", "text": "Можно без резюме"}, {"id": "vacancy-label-be-first"
+wslUbuntu$ python3 parserVtb.py
+Всего свежих вакансий ВТБ за последние 24 часа: 132
+
+Подходящих по ключевым словам: 1
+
+[2026-12-07 08:51] Администратор зала (Омск) | ЗП: не указана | https://rabota-vtb.ru/career/139723323
+
+Task:
 Создай один файл index.html с базовой разметкой и коротким скриптом на JavaScript, который приветствует пользователя по имени.
 Decision:
