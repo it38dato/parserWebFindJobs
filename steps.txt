@@ -86,7 +86,7 @@ urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='job.alfabank.ru', po
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-  File "/mnt/e/Job/parserWebFindJobs/parserAlfa.py", line 22, in <module>
+  File "/parserWebFindJobs/parserAlfa.py", line 22, in <module>
     response = requests.get(url, params=params, headers=headers)
   File "/usr/lib/python3/dist-packages/requests/api.py", line 76, in get
     return request('get', url, params=params, **kwargs)
@@ -190,7 +190,379 @@ wslUbuntu$ python3 parserVtb.py
 Подходящих по ключевым словам: 1
 
 [2026-12-07 08:51] Администратор зала (Омск) | ЗП: не указана | https://rabota-vtb.ru/career/139723323
-
 Task:
-Создай один файл index.html с базовой разметкой и коротким скриптом на JavaScript, который приветствует пользователя по имени.
+Перейти к поиску скрытого API для МТС
 Decision:
+wslUbuntu$ python3 -m venv envParserFindJobs
+wslUbuntu$ source envParserFindJobs/bin/activate
+(envParserFindJobs) wslUbuntu$ pip install beautifulsoup4
+(envParserFindJobs) wslUbuntu$ pip install requests
+(envParserFindJobs) wslUbuntu$ python3 testMts.py
+Найдено ссылок на вакансии: 49
+
+URL: /vacancies?cat=rabota-v-it
+Текст карточки: Работа в IT
+--------------------------------------------------
+URL: /vacancy/71179044212712712
+Текст карточки: 8 декабря 2026 г. | Салоны продаж | Без опыта | Сочи, Краснодарский край | Продавец (Розничная сеть МТС) | от 65 000 ₽ | Гибкий график | В офисе | АО РТК
+--------------------------------------------------
+URL: /vacancy/233045609953629832
+Текст карточки: 8 декабря 2026 г. | Салоны продаж | Без опыта | Анадырь, Чукотский автономный округ | Продавец (Розничная сеть МТС) | от 105 000 до 137 000 ₽ | Гибкий график | В офисе | АО РТК
+--------------------------------------------------
+(envParserFindJobs) wslUbuntu$ python3 parserMts.py
+Проверяю категорию: rabota-v-it...
+Проверяю категорию: tekhnicheskiy-blok...
+
+Всего свежих вакансий МТС (IT + Техблок) за последний день: 15
+
+Подходящих по ключевым словам: 5
+
+[7 декабря 2026 г.] Старший Разработчик серверной части (Golang) [pLTE/p5G Box, МТС Веб Сервисы] (Москва) | ЗП: не указана | https://job.mts.ru/vacancies/vacancy/736552582872304877
+[7 декабря 2026 г.] Старший инженер тестирования 1С [Комплекс развития бэк-систем розницы РТК] (Москва) | ЗП: не указана | https://job.mts.ru/vacancies/vacancy/736482361708904763
+[7 декабря 2026 г.] Старший системный аналитик [Мой МТС, МТС веб сервисы] (Москва) | ЗП: не указана | https://job.mts.ru/vacancies/vacancy/732588595210095839
+[7 декабря 2026 г.] Старший Инженер по автоматизированному тестированию (Python) [pLTE/p5G Box, МТС веб сервисы] (Москва) | ЗП: не указана | https://job.mts.ru/vacancies/vacancy/735500450140261604
+[7 декабря 2026 г.] Ведущий Инженер технической поддержки [pLTE/p5G Box, МТС Веб Сервисы] (Москва) | ЗП: не указана | https://job.mts.ru/vacancies/vacancy/735499663217528005
+Task:
+Перейти к поиску скрытого API для билайн
+Decision:
+(envParserFindJobs) wslUbuntu$ python3 parserBeeline.py
+Загружено 100 из 767
+Загружено 200 из 767
+Загружено 300 из 767
+Загружено 400 из 767
+Загружено 500 из 767
+Загружено 600 из 767
+Загружено 700 из 767
+Загружено 767 из 767
+
+Всего вакансий Билайна: 767
+Подходящих по ключевым словам: 28
+
+• Специалист поддержки клиентов (Пермь | Офис, Гибридный | Без опыта) | ЗП: от 50700 до 67100 ₽ (gross) | https://beeline.ru6b7f3190-2488-408f-a7b1-84ea2c082d04/
+• Специалист поддержки клиентов (не указан | Дистанционный | Без опыта) | ЗП: от 44200 до 58500 ₽ (gross) | https://beeline.ru848d4f9c-6f49-479e-a2db-386d72cbe38c/
+• Специалист поддержки клиентов (Воронеж | Офис, Гибридный | Без опыта) | ЗП: от 52000 до 68800 ₽ (gross) | https://beeline.rua75f8853-b10b-4e58-b1f1-097f200046ed/
+• Специалист поддержки клиентов (Саратов | Офис, Гибридный | Без опыта) | ЗП: от 46800 до 62000 ₽ (gross) | https://beeline.ru70fcece3-a913-4109-8aa0-e8ee6ff5357c/
+• Специалист поддержки клиентов (Ставрополь | Офис, Гибридный | Без опыта) | ЗП: от 52000 до 68800 ₽ (gross) | https://beeline.ruf8c4dd75-2826-45b6-b5ea-21eda468bce5/
+• Специалист поддержки клиентов в чате (Саратов | Офис, Гибридный | Без опыта) | ЗП: от 49400 до 65400 ₽ (gross) | https://beeline.ru8c0b7e9b-c2de-4b4b-89ce-c500e5c29262/
+• Специалист поддержки продаж домашнего интернета (Ставрополь | Офис | Без опыта) | ЗП: не указана | https://beeline.ru794e55c1-9098-450d-ba02-23eec554392c/
+• Старший инженер по эксплуатации (Норильск | Разъездной | До 2 лет) | ЗП: не указана | https://beeline.ru38266d13-e9b1-4666-bbb3-7deaa5730a06/
+• Менеджер по продажам (крупный бизнес, ИТ-проекты) (Екатеринбург | Гибридный | До 2 лет) | ЗП: не указана | https://beeline.rub25d79d3-9710-4beb-a4c8-59b8802aa4f9/
+• Специалист поддержки корпоративных клиентов (Пермь | Офис | Без опыта) | ЗП: от 53950 до 71400 ₽ (gross) | https://beeline.ru428bc04b-0308-4967-b862-2c7d0c19cb2b/
+• Специалист поддержки корпоративных клиентов (Саратов | Офис | Без опыта) | ЗП: от 50050 до 66200 ₽ (gross) | https://beeline.ruf5af8262-b06d-4aa4-9cef-5825fa16477f/
+• Специалист поддержки корпоративных клиентов (Нижний Новгород | Офис | Без опыта) | ЗП: от 55250 до 73100 ₽ (gross) | https://beeline.rub682ba46-4a20-4e0c-b794-c9fe37c25f0a/
+• Специалист поддержки клиентов в чате (Ставрополь | Офис, Гибридный | Без опыта) | ЗП: от 52000 до 68800 ₽ (gross) | https://beeline.ru0f0b2c3f-1f40-45b0-89e3-1fdfefb79ee1/
+• Специалист поддержки клиентов в чате (Саратов | Офис, Гибридный | Без опыта) | ЗП: от 46800 до 62000 ₽ (gross) | https://beeline.ru3166ab15-47a9-4e7f-8cc9-782d307e744d/
+• Специалист поддержки клиентов в чате (Пермь | Офис, Гибридный | Без опыта) | ЗП: от 50700 до 67100 ₽ (gross) | https://beeline.ruedd9ed2e-0826-47be-8408-3359d4ed0169/
+• Специалист поддержки клиентов в чате (Нижний Новгород | Офис, Гибридный | Без опыта) | ЗП: от 52000 до 68800 ₽ (gross) | https://beeline.ru362a3111-4ba8-41a4-b2e1-8d5bf0c0268a/
+• Специалист поддержки клиентов в чате (Калуга | Офис, Гибридный | Без опыта) | ЗП: от 49400 до 65400 ₽ (gross) | https://beeline.ruc6d21152-a7ae-4606-8675-243e216e115c/
+• Специалист поддержки клиентов в чате (Воронеж | Офис, Гибридный | Без опыта) | ЗП: от 52000 до 68800 ₽ (gross) | https://beeline.rub5360cdc-709b-4a72-825c-de9255480982/
+• Специалист поддержки клиентов (Нижний Новгород | Офис, Гибридный | Без опыта) | ЗП: от 52000 до 68800 ₽ (gross) | https://beeline.rufc3fbf11-09a2-49ca-a3b6-3639404f5aae/
+• Специалист поддержки клиентов (Калуга | Офис, Гибридный | Без опыта) | ЗП: от 49400 до 65400 ₽ (gross) | https://beeline.ruc565044b-e25b-4485-aa35-87c5a09685a4/
+• Инженер по подключению юридических лиц (Москва | Разъездной | До 2 лет) | ЗП: не указана | https://beeline.ru433de5b1-c420-4cc7-b227-3f7bac829d6f/
+• Старший инженер (Оренбург | Разъездной | Без опыта) | ЗП: не указана | https://beeline.ru558c59e4-47c2-4c20-a949-5049b2e377d9/
+• Старший инженер направления эксплуатации сетей связи (Петропавловск-Камчатский | Разъездной | Без опыта) | ЗП: не указана | https://beeline.rucadf08cc-ae9d-4a2a-82c1-2e6c6ee988b0/
+• Старший инженер направления эксплуатации сетей связи (Магадан | Разъездной | Без опыта) | ЗП: не указана | https://beeline.ru32e18f55-f825-4e51-8103-5819e46c77df/
+• Специалист поддержки клиентов (B2C FIX) (Калуга | Офис, Дистанционный | Без опыта) | ЗП: не указана | https://beeline.ru12cf32a5-70cb-4c7b-a021-152d2024d0cf/
+• Старший инженер отдела эксплуатации сети (Горно-Алтайск | Разъездной | Без опыта) | ЗП: не указана | https://beeline.ru913cecaf-3cf7-444d-9569-91f84b36223a/
+• Инженер (Омск | Разъездной | Без опыта) | ЗП: не указана | https://beeline.ru027544f2-a1b5-4731-8322-7ae24bf3f147/
+• Инженер по эксплуатации сетей связи (Киров | Разъездной | Без опыта) | ЗП: не указана | https://beeline.ru7a256899-7606-4a57-ae03-4a7163ef7a80/
+Task:
+Перейти к поиску скрытого API для Мегафон
+Decision:
+(envParserFindJobs) wslUbuntu$ python3 testMegafon.py
+Статус: 200 | Размер HTML: 276440
+Найдено ссылок на вакансии в HTML: 10
+
+URL: /vacancy/barnaul/biznes-napravlenia/rukovoditel-po-prodazham-na-massovom-rynke-4863
+Текст: Барнаул | МегаФон | Руководитель по продажам на массовом рынке | Продажи на массовом рынке
+--------------------------------------------------
+URL: /vacancy/vladivostok/biznes-napravlenia/rukovoditel-po-prodazham-na-massovom-rynke-4862
+Текст: Владивосток | МегаФон | Руководитель по продажам на массовом рынке | Продажи на массовом рынке
+--------------------------------------------------
+URL: /vacancy/moskva/biznes-napravlenia/stazher-napravleniya-mashinnoe-obuchenie-i-analiz-bolshih-dannyh-4861
+Текст: Москва | МегаТех | Стажер направления Машинное обучение и анализ больших данных | Аналитика
+--------------------------------------------------
+URL: /vacancy/moskva/biznes-napravlenia/analitik-klientskogo-opyta-4860
+Текст: Москва | МегаФон | Аналитик клиентского опыта | Клиентский опыт, Аналитика
+--------------------------------------------------
+(envParserFindJobs) wslUbuntu$ python3 parserMegafon.py
+Страница 1: загружено 10 вакансий...
+Страница 2: загружено 20 вакансий...
+Страница 3: загружено 30 вакансий...
+Страница 4: загружено 40 вакансий...
+Страница 5: загружено 50 вакансий...
+Страница 6: загружено 60 вакансий...
+Страница 7: загружено 70 вакансий...
+Страница 8: загружено 80 вакансий...
+Страница 9: загружено 87 вакансий...
+Страница 10: загружено 97 вакансий...
+Страница 11: загружено 107 вакансий...
+Страница 12: загружено 117 вакансий...
+Страница 13: загружено 127 вакансий...
+Страница 14: загружено 137 вакансий...
+Страница 15: загружено 147 вакансий...
+
+Проверено свежих вакансий МегаФона: 147
+Подходящих по ключевым словам: 64
+
+• [МегаТех] Стажер направления Машинное обучение и анализ больших данных (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/stazher-napravleniya-mashinnoe-obuchenie-i-analiz-bolshih-dannyh-4861
+• [МегаФон] Аналитик клиентского опыта (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/analitik-klientskogo-opyta-4860
+• [МегаТех] Системный аналитик (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/sistemnyj-analitik-4857
+• [МегаТех] Инженер технической поддержки (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/inzhener-tehnicheskoj-podderzhki-4856
+• [МегаТех] Разработчик DWH (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/razrabotchik-dwh-4854
+• [МегаТех] ML-инженер (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/ml-inzhener-4859
+• [МегаТех] Системный аналитик («Виртуальный помощник Елена») (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/sistemnyj-analitik-virtualnyj-pomoshchnik-elena-4858
+• [МегаФон] Инженер по эксплуатации сетей доступа (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/set/inzhener-po-ekspluatatsii-setej-dostupa-4851
+• [МегаФон] Дизайнер презентаций (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/dizajner-prezentatsij-4846
+• [МегаФон] Инженер по аварийно-техническим работам на сети фиксированной связи (Находка | Офис/гибрид) | https://job.megafon.ru/vacancy/nahodka/set/inzhener-po-avarijno-tehnicheskim-rabotam-na-seti-fiksirovannoj-svyazi-4845
+• [МегаФон] Старший менеджер по BI-аналитике (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/starshij-menedzher-po-bi-analitike-4843
+• [МегаТех] Системный аналитик senior (продукт Афина) (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/sistemnyj-analitik-senior-produkt-afina-4849
+• [МегаТех] Инженер по эксплуатации (Linux) (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/inzhener-po-ekspluatatsii-linux-4830
+• [МегаТех] Разработчик КХД (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/razrabotchik-khd-4818
+• [МегаФон] Ведущий инженер по комплексному планированию массовых проектов радиосети (ЛЮБОЙ ФИЛИАЛ | Офис/гибрид) | https://job.megafon.ru/vacancy/luboj-filial/set/vedushchij-inzhener-po-kompleksnomu-planirovaniyu-massovyh-proektov-radioseti-4847
+• [МегаФон] Инженер-энергетик (Омск | Офис/гибрид) | https://job.megafon.ru/vacancy/omsk/set/inzhener-energetik-4842
+• [МегаТех] Инженер локальной технической поддержки автоматизированного рабочего места (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/it-reshenia/inzhener-lokalnoj-tehnicheskoj-podderzhki-avtomatizirovannogo-rabochego-mesta-4835
+• [МегаТех] Devops инженер senior (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/devops-inzhener-senior-4832
+• [МегаФон] Менеджер по аналитике клиентского опыта (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/menedzher-po-analitike-klientskogo-opyta-4831
+• [МегаФон] Инженер по базам данных реляционных платформ сервисов аналитики (Краснодар | Офис/гибрид) | https://job.megafon.ru/vacancy/krasnodar/it-reshenia/inzhener-po-bazam-dannyh-relyatsionnyh-platform-servisov-analitiki-4826
+• [МегаФон] Менеджер по развитию корпоративных данных (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/menedzher-po-razvitiyu-korporativnyh-dannyh-4825
+• [МегаТех] Дата инженер (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/data-inzhener-4833
+• [МегаФон] Инженер по эксплуатации сетей доступа (Салехард | Офис/гибрид) | https://job.megafon.ru/vacancy/salehard/set/inzhener-po-ekspluatatsii-setej-dostupa-4823
+• [МегаФон] Старший инженер по эксплуатации серверных платформ (Санкт-Петербург | Офис/гибрид) | https://job.megafon.ru/vacancy/sankt-peterburg/it-reshenia/starshij-inzhener-po-ekspluatatsii-servernyh-platform-4822
+• [МегаФон] Старший инженер по платформам сервисов больших данных (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/it-reshenia/starshij-inzhener-po-platformam-servisov-bolshih-dannyh-4821
+• [МегаТех] Старший инженер качества данных (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/starshij-inzhener-kachestva-dannyh-4817
+• [МегаТех] Системный аналитик КХД (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/sistemnyj-analitik-khd-4816
+• [МегаТех] BI Разработчик развития аналитических инструментов корпоративной отчетности (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/bi-razrabotchik-razvitiya-analiticheskih-instrumentov-korporativnoj-otchetnosti-4814
+• [МегаФон] Дата аналитик (Центр системных задач) (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/data-analitik-tsentr-sistemnyh-zadach-4811
+• [МегаТех] Инженер 3-й линии технической поддержки (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/inzhener-3-j-linii-tehnicheskoj-podderzhki-4824
+• [МегаФон] Эксперт по администрированию Hadoop (Удаленный формат | Удаленка) | https://job.megafon.ru/vacancy/udalennyj-format/it-reshenia/ekspert-po-administrirovaniyu-hadoop-4820
+• [МегаФон] Старший аналитик по абонентской базе (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/starshij-analitik-po-abonentskoj-baze-4797
+• [МегаФон] Старший инженер по эксплуатации базовых станций и антенно-мачтовых сооружений (Соликамск | Офис/гибрид) | https://job.megafon.ru/vacancy/solikamsk/set/starshij-inzhener-po-ekspluatatsii-bazovyh-stantsij-i-antenno-machtovyh-sooruzhenij-4786
+• [МегаФон] Специалист СОРМ (Облачные технологии) (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/it-reshenia/spetsialist-sorm-oblachnye-tehnologii-4782
+• [МегаТех] QA инженер систем взаимодействия с клиентами (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/qa-inzhener-sistem-vzaimodejstviya-s-klientami-4781
+• [МегаФон] Инженер-энергетик (Комсомольск-на-Амуре | Офис/гибрид) | https://job.megafon.ru/vacancy/komsomolsk-na-amure/set/inzhener-energetik-4773
+• [МегаФон] Инженер смены по энергетическим системам ЦОД (Новосибирск | Офис/гибрид) | https://job.megafon.ru/vacancy/novosibirsk/set/inzhener-smeny-po-energeticheskim-sistemam-tsod-4769
+• [МегаФон] Бизнес-партнер по аналитике клиентского опыта (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/biznes-partner-po-analitike-klientskogo-opyta-4764
+• [МегаФон] Продуктовый аналитик (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/podderzka-biznesa/produktovyj-analitik-4735
+• [МегаФон] Senior Business/Data Analyst (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/senior-business-data-analyst-4696
+• [МегаФон] Аналитик данных (Екатеринбург | Офис/гибрид) | https://job.megafon.ru/vacancy/ekaterinburg/biznes-napravlenia/analitik-dannyh-4723
+• [МегаФон] Старший инженер по аварийно-техническим работам на сети фиксированной связи (Клин | Офис/гибрид) | https://job.megafon.ru/vacancy/klin/set/starshij-inzhener-po-avarijno-tehnicheskim-rabotam-na-seti-fiksirovannoj-svyazi-4702
+• [МегаФон] Бизнес-партнер по аналитике core-продуктов (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/biznes-partner-po-analitike-core-produktov-4685
+• [МегаФон] Менеджер по корпоративной отчетности (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/menedzher-po-korporativnoj-otchetnosti-4569
+• [МегаФон] Старший менеджер контроллинга и бюджетной аналитики B2C (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/starshij-menedzher-kontrollinga-i-byudzhetnoj-analitiki-b2c-4549
+• [МегаФон] Старший инженер связи (Клин | Офис/гибрид) | https://job.megafon.ru/vacancy/klin/set/starshij-inzhener-svyazi-4190
+• [МегаТех] Системный аналитик (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/sistemnyj-analitik-3941
+• [МегаФон] Старший инженер по аварийно-техническим работам на сети фиксированной связи (Ростов-на-Дону | Офис/гибрид) | https://job.megafon.ru/vacancy/rostov-na-donu/set/starshij-inzhener-po-avarijno-tehnicheskim-rabotam-na-seti-fiksirovannoj-svyazi-4053
+• [МегаФон] Старший инженер по эксплуатации базовых станций и антенно-мачтовых сооружений (Ярославль | Офис/гибрид) | https://job.megafon.ru/vacancy/aroslavl/set/starshij-inzhener-po-ekspluatatsii-bazovyh-stantsij-i-antenno-machtovyh-sooruzhenij-3979
+• [МегаФон] Инженер по технической поддержке (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/it-reshenia/inzhener-po-tehnicheskoj-podderzhke-3972
+• [МегаФон] Старший менеджер по аналитике и повышению производительности (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/podderzka-biznesa/starshij-menedzher-po-analitike-i-povysheniyu-proizvoditelnosti-3948
+• [МегаФон] Инженер по капитальному строительству (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/set/inzhener-po-kapitalnomu-stroitelstvu-3939
+• [МегаФон] Инженер-энергетик (Архангельск | Офис/гибрид) | https://job.megafon.ru/vacancy/arhangelsk/set/inzhener-energetik-3912
+• [МегаФон] Инженер Cloud Security (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/it-reshenia/inzhener-cloud-security-3885
+• [МегаТех] Инженер локальной технической поддержки автоматизированного рабочего места (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/it-reshenia/inzhener-lokalnoj-tehnicheskoj-podderzhki-avtomatizirovannogo-rabochego-mesta-3884
+• [МегаТех] Ведущий системный аналитик (Волгоград | Удаленка) | https://job.megafon.ru/vacancy/volgograd/it-reshenia/vedushchij-sistemnyj-analitik-3876
+• [МегаТех] DevOps инженер (Москва | Удаленка) | https://job.megafon.ru/vacancy/moskva/it-reshenia/devops-inzhener-3875
+• [МегаФон] Бизнес-аналитик (Брянск | Офис/гибрид) | https://job.megafon.ru/vacancy/bransk/biznes-napravlenia/biznes-analitik-3825
+• [МегаФон] Инженер-энергетик (Петрозаводск | Офис/гибрид) | https://job.megafon.ru/vacancy/petrozavodsk/set/inzhener-energetik-3821
+• [МегаФон] Бизнес-аналитик (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/biznes-napravlenia/biznes-analitik-3813
+• [МегаФон] Специалист по поддержке процессов документооборота (Орел | Офис/гибрид) | https://job.megafon.ru/vacancy/orel/podderzka-biznesa/spetsialist-po-podderzhke-protsessov-dokumentooborota-3694
+• [МегаФон] Инженер ОТУ по управлению сервисами транспортной сети (Санкт-Петербург | Офис/гибрид) | https://job.megafon.ru/vacancy/sankt-peterburg/set/inzhener-otu-po-upravleniyu-servisami-transportnoj-seti-3682
+• [МегаФон] Инженер по аварийно-техническим работам на сети фиксированной связи (Калининград | Офис/гибрид) | https://job.megafon.ru/vacancy/kaliningrad/set/inzhener-po-avarijno-tehnicheskim-rabotam-na-seti-fiksirovannoj-svyazi-3644
+• [МегаФон] Руководитель направления Data science (ЗАО "ТТ Мобайл", Таджикистан) (Москва | Офис/гибрид) | https://job.megafon.ru/vacancy/moskva/it-reshenia/rukovoditel-napravleniya-data-science-zao-tt-mobajl-tadzhikistan-3583
+Task:
+Перейти к поиску скрытого API для Ростелекомм
+Decision:
+(envParserFindJobs) wslUbuntu$ python3 parserRostelecom.py
+Страница 0: загружено уникальных 10 из 115
+Страница 1: загружено уникальных 20 из 115
+Страница 2: загружено уникальных 30 из 115
+Страница 3: загружено уникальных 40 из 115
+Страница 4: загружено уникальных 50 из 115
+Страница 5: загружено уникальных 60 из 115
+Страница 6: загружено уникальных 70 из 115
+Страница 7: загружено уникальных 80 из 115
+Страница 8: загружено уникальных 90 из 115
+Страница 9: загружено уникальных 100 из 115
+Страница 10: загружено уникальных 110 из 115
+Страница 11: загружено уникальных 115 из 115
+
+Всего уникальных вакансий Ростелекома: 115
+Подходящих по ключевым словам: 72
+
+• Инженер [Технический блок] (г. Уфа | В офисе) | ЗП: 55000 ₽ | https://rt.ru14851
+• Инженер сетевой безопасности (WAF) [ИБ] (г. Москва | Удаленка) | ЗП: не указана | https://rt.ru14850
+• Ведущий инженер [Технический блок] (г. Новый Уренгой | В офисе) | ЗП: 144000 ₽ | https://rt.ru14846
+• Специалист технической поддержки (ЭДО - 1/2 линия) [Поддержка клиентов] (г. Москва | В офисе) | ЗП: не указана | https://rt.ru14837
+• Инженер [Технический блок] (Большая Мартыновка | В офисе) | ЗП: от 54000 ₽ | https://rt.ru14836
+• Инженер [Технический блок] (г. Сальск | В офисе) | ЗП: от 51500 до 56000 ₽ | https://rt.ru14834
+• Инженер [Технический блок] (г. Ахтубинск | В офисе) | ЗП: от 39900 до 45000 ₽ | https://rt.ru14835
+• Старший техник [Технический блок] (г. Спасск-Дальний | В офисе) | ЗП: от 63436 до 80000 ₽ | https://rt.ru14831
+• Инженер [Технический блок] (г. Железногорск | В офисе) | ЗП: от 49000 ₽ | https://rt.ru14830
+• Архитектор информационной безопасности [ИБ] (г. Москва | В офисе) | ЗП: не указана | https://rt.ru14829
+• Специалист по внедрению радиологических информационных систем [Разработка] (г. Москва | В офисе) | ЗП: не указана | https://rt.ru14828
+• Системный аналитик  [Аналитика] (г. Москва | В офисе) | ЗП: не указана | https://rt.ru14824
+• Администратор проекта (ИТ) [Другое] (г. Москва | В офисе) | ЗП: не указана | https://rt.ru14821
+• Главный технический писатель (ГИС) [Другое] (г. Москва | В офисе) | ЗП: не указана | https://rt.ru14820
+• Системный администратор 1С [Технический блок] (г. Ростов-на-Дону | В офисе) | ЗП: не указана | https://rt.ru14819
+• Системный администратор 1С [Технический блок] (г. Москва | В офисе) | ЗП: не указана | https://rt.ru14818
+• Программист встраиваемого ПО (Embedded) [Технический блок, Разработка] (г. Рязань | В офисе) | ЗП: не указана | https://rt.ru14817
+Task:
+соберём полноценный веб-агрегатор вакансий на Django с единой базой данных (SQLite для быстрого старта, которую потом в одну строчку можно переключить на PostgreSQL), фильтрами по компании, городу, формату работы и поиском по ключевым словам.
+Decision:
+(envParserFindJobs) wslUbuntu$ pip install django requests beautifulsoup4
+(envParserFindJobs) wslUbuntu$ django-admin startproject backendAggregator .
+(envParserFindJobs) wslUbuntu$ python3 manage.py startapp findJobs
+(envParserFindJobs) wslUbuntu$ python3 manage.py makemigrations
+(envParserFindJobs) wslUbuntu$ python3 manage.py migrate
+(envParserFindJobs) wslUbuntu$ python3 manage.py createsuperuser
+(envParserFindJobs) wslUbuntu$ python3 manage.py parse_jobs
+Парсинг Ростелекома...
+  Ростелеком: добавлено новых 52
+Парсинг Билайна...
+  Билайн: добавлено новых 28
+Парсинг Сбера...
+  Сбер: добавлено новых 44
+Парсинг Альфа-Банка...
+  Альфа-Банк: добавлено новых 5
+(envParserFindJobs) wslUbuntu$ python3 manage.py runserver
+Watching for file changes with StatReloader
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 08, 2026 - 20:57:21
+Django version 5.2.20, using settings 'backendAggregator.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+[08/Dec/2026 20:57:38] "GET / HTTP/1.1" 200 189618
+[08/Dec/2026 20:57:42] "GET / HTTP/1.1" 200 189618
+Not Found: /favicon.ico
+[08/Dec/2026 20:57:43] "GET /favicon.ico HTTP/1.1" 404 2732
+[08/Dec/2026 20:57:57] "POST /refresh/ HTTP/1.1" 302 0
+[08/Dec/2026 20:57:57] "GET / HTTP/1.1" 200 190257
+[08/Dec/2026 20:58:03] "GET / HTTP/1.1" 200 189979
+1/8 Парсинг Сбера...
+  Сбер: добавлено новых 4
+2/8 Парсинг Альфа-Банка...
+[08/Dec/2026 20:58:09] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:15] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:21] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:27] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:33] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:39] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:45] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:51] "GET / HTTP/1.1" 200 194305
+[08/Dec/2026 20:58:57] "GET / HTTP/1.1" 200 194305
+  Альфа-Банк: добавлено новых 0
+3/8 Парсинг Т-Банка...
+[08/Dec/2026 20:59:03] "GET / HTTP/1.1" 200 194254
+  Т-Банк: добавлено новых 0
+4/8 Парсинг ВТБ...
+[08/Dec/2026 20:59:09] "GET / HTTP/1.1" 200 194169
+[08/Dec/2026 20:59:16] "GET / HTTP/1.1" 200 194169
+  ВТБ: добавлено новых 0
+5/8 Парсинг МТС...
+[08/Dec/2026 20:59:22] "GET / HTTP/1.1" 200 194169
+[08/Dec/2026 20:59:27] "GET / HTTP/1.1" 200 194169
+  МТС: добавлено новых 0
+Парсинг Билайна...
+[08/Dec/2026 20:59:34] "GET / HTTP/1.1" 200 194169
+  Билайн: добавлено новых 0
+7/8 Парсинг МегаФона...
+[08/Dec/2026 20:59:40] "GET / HTTP/1.1" 200 194169
+[08/Dec/2026 20:59:46] "GET / HTTP/1.1" 200 194169
+  МегаФон: добавлено новых 0
+Парсинг Ростелекома...
+[08/Dec/2026 20:59:52] "GET / HTTP/1.1" 200 194169
+[08/Dec/2026 20:59:57] "GET / HTTP/1.1" 200 194169
+  Ростелеком: добавлено новых 0
+Парсинг всех 8 источников завершён!
+[08/Dec/2026 21:00:03] "GET / HTTP/1.1" 200 193808
+Task:
+Для автоматического обновления базы каждое утро в 09:00 по Братску настроим планировщик cron в WSL и добавим в команду parse_jobs автоматическую очистку устаревших вакансий, чтобы даже при запуске из консоли удалялись вчерашние записи.
+В WSL2 служба cron по умолчанию может быть остановлена при перезагрузке Windows, поэтому ниже показана полная настройка с автозапуском службы.
+Decision:
+(envParserFindJobs) wslUbuntu$ date
+Tue Dec  8 21:07:00 +08 2026
+(envParserFindJobs) wslUbuntu$ sudo service cron status
+[sudo] password for dato:
+Sorry, try again.
+[sudo] password for dato:
+● cron.service - Regular background program processing daemon
+     Loaded: loaded (/lib/systemd/system/cron.service; enabled; vendor preset: enabled)
+     Active: active (running) since Tue 2026-12-08 18:21:11 +08; 2h 46min ago
+       Docs: man:cron(8)
+   Main PID: 270 (cron)
+      Tasks: 1 (limit: 4604)
+     Memory: 1.3M
+        CPU: 1.023s
+     CGroup: /system.slice/cron.service
+             └─270 /usr/sbin/cron -f -P
+
+Dec 08 20:35:01 asusWindows CRON[1988]: pam_unix(cron:session): session closed for user root
+Dec 08 20:45:01 asusWindows CRON[2016]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 08 20:45:01 asusWindows CRON[2017]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)
+Dec 08 20:45:01 asusWindows CRON[2016]: pam_unix(cron:session): session closed for user root
+Dec 08 20:55:01 asusWindows CRON[2032]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 08 20:55:01 asusWindows CRON[2033]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)
+Dec 08 20:55:01 asusWindows CRON[2032]: pam_unix(cron:session): session closed for user root
+Dec 08 21:05:01 asusWindows CRON[2093]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 08 21:05:01 asusWindows CRON[2094]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)
+Dec 08 21:05:01 asusWindows CRON[2093]: pam_unix(cron:session): session closed for user root
+(envParserFindJobs) wslUbuntu$ crontab -e
+no crontab for dato - using an empty one
+
+Select an editor.  To change later, run 'select-editor'.
+  1. /bin/nano        <---- easiest
+  2. /usr/bin/vim.basic
+  3. /usr/bin/vim.tiny
+  4. /bin/ed
+
+Choose 1-4 [1]: 1
+crontab: installing new crontab
+(envParserFindJobs) wslUbuntu$ crontab -l
+# Edit this file to introduce tasks to be run by cron.
+#
+# Each task to run has to be defined through a single line
+# indicating with different fields when the task will be run
+# and what command to run for the task
+#
+# To define the time you can provide concrete values for
+# minute (m), hour (h), day of month (dom), month (mon),
+# and day of week (dow) or use '*' in these fields (for 'any').
+#
+# Notice that tasks will be started based on the cron's system
+# daemon's notion of time and timezones.
+#
+# Output of the crontab jobs (including errors) is sent through
+# email to the user the crontab file belongs to (unless redirected).
+#
+# For example, you can run a backup of all your user accounts
+# at 5 a.m every week with:
+# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/
+#
+# For more information see the manual pages of crontab(5) and cron(8)
+#
+# m h  dom mon dow   command
+15 21 * * * cd /parserWebFindJobs && /envParserFindJobs/bin/python manage.py parse_jobs >> /parserWebFindJobs/cron_parse.log 2>&1
+(envParserFindJobs) wslUbuntu$ cat cron_parse.log
+Удалено старых вакансий: 1
+1/8 Парсинг Сбера...
+  Сбер: добавлено новых 0
+2/8 Парсинг Альфа-Банка...
+  Альфа-Банк: добавлено новых 0
+3/8 Парсинг Т-Банка...
+  Т-Банк: добавлено новых 0
+4/8 Парсинг ВТБ...
+  ВТБ: добавлено новых 0
+5/8 Парсинг МТС...
+  МТС: добавлено новых 0
+Парсинг Билайна...
+  Билайн: добавлено новых 0
+7/8 Парсинг МегаФона...
+  МегаФон: добавлено новых 0
+Парсинг Ростелекома...
+  Ростелеком: добавлено новых 0
+Парсинг всех 8 источников завершён!
