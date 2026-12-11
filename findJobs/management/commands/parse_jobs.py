@@ -7,8 +7,10 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta, timezone
 from django.core.management.base import BaseCommand
 from findJobs.models import Vacancy
+from django.conf import settings
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+urllib3.util.connection.HAS_IPV6 = False  # Принудительно используем только IPv4
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -60,12 +62,20 @@ class Command(BaseCommand):
         from django.db.models import Q
         from django.utils import timezone as dj_tz
 
-        cutoff = dj_tz.now() - timedelta(days=1)
+        #cutoff = dj_tz.now() - timedelta(days=1)
+        #deleted_count, _ = Vacancy.objects.filter(
+        #    is_favorite=False
+        #).filter(
+        #    Q(published_at__lt=cutoff) | Q(published_at__isnull=True, created_at__lt=cutoff)
+        #).delete()
+        cutoff_pub = dj_tz.now() - timedelta(days=1)
+        cutoff_created = dj_tz.now() - timedelta(days=14)
         deleted_count, _ = Vacancy.objects.filter(
             is_favorite=False
         ).filter(
-            Q(published_at__lt=cutoff) | Q(published_at__isnull=True, created_at__lt=cutoff)
+            Q(published_at__lt=cutoff_pub) | Q(published_at__isnull=True, created_at__lt=cutoff_created)
         ).delete()
+
         self.stdout.write(f"Удалено старых вакансий: {deleted_count}")
         
         parsers = [
@@ -77,6 +87,8 @@ class Command(BaseCommand):
             ("Билайн", self.parse_beeline),
             ("МегаФон", self.parse_megafon),
             ("Ростелеком", self.parse_rostelecom),
+            ("Яндекс", self.parse_yandex),
+            ("VK", self.parse_vk),
         ]
         for name, func in parsers:
             try:
@@ -86,8 +98,89 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("Парсинг всех 8 источников завершён!"))
 
-    def save_vacancy(self, company, ext_id, title, city, work_format, salary, url, pub_date=None):
-        _, created = Vacancy.objects.update_or_create(
+    '''
+    def send_telegram(self, company_name, title, city, work_format, salary, url):
+        token = getattr(settings, "TELEGRAM_BOT_TOKEN", "")
+        chat_id = getattr(settings, "TELEGRAM_CHAT_ID", "")
+        if not token or not chat_id:
+            return
+
+        fmt_str = f" | {work_format}" if work_format else ""
+        text = (
+            f"🔥 <b>Новая вакансия ({company_name})</b>\n\n"
+            f"💼 <b>{title}</b>\n"
+            f"📍 {city}{fmt_str}\n"
+            f"💰 {salary}\n\n"
+            f"🔗 <a href='{url}'>Открыть вакансию</a>"
+        )
+        #api_url = f"https://telegram.org{token}/sendMessage"
+        api_url = "https://" + "api.telegram.org" + f"/bot{token}/sendMessage"
+        try:
+            requests.post(
+                api_url,
+                json={
+                    "chat_id": chat_id,
+                    "text": text,
+                    "parse_mode": "HTML",
+                    "disable_web_page_preview": True,
+                },
+                timeout=10,
+            )
+            time.sleep(0.1)  # Небольшая пауза, чтобы не упереться в лимит Telegram
+        except Exception as e:
+            self.stdout.write(self.style.WARNING(f"Ошибка отправки в Telegram: {e}"))
+    '''
+    def send_max(self, company_name, title, city, work_format, salary, url):
+        token = getattr(settings, "MAX_BOT_TOKEN", "")
+        user_id = getattr(settings, "MAX_USER_ID", None)
+        if not token or not user_id:
+            self.stdout.write(self.style.WARNING("MAX: не задан MAX_BOT_TOKEN или MAX_USER_ID в settings.py"))
+            return
+
+        fmt_str = f" | {work_format}" if work_format else ""
+        text = (
+            f"🔥 **Новая вакансия ({company_name})**\n\n"
+            f"💼 **{title}**\n"
+            f"📍 {city}{fmt_str}\n"
+            f"💰 {salary}\n\n"
+            f"🔗 [Открыть вакансию]({url})"
+        )
+        #api_url = "https://" + "platform-api.max.ru/messages"
+        host = "platform-api.max.ru"
+        path = "/messages"
+        api_url = f"https://{host}{path}"
+
+
+        try:
+            r = requests.post(
+                api_url,
+                params={"user_id": int(user_id)},
+                headers={
+                    "Authorization": token,
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "text": text,
+                    "format": "markdown",
+                },
+                timeout=10,
+            )
+            if r.status_code != 200:
+                self.stdout.write(self.style.WARNING(f"MAX ответил {r.status_code}: {r.text}"))
+            time.sleep(0.1)
+        except Exception as e:
+            self.stdout.write(self.style.WARNING(f"Ошибка отправки в MAX: {e}"))
+
+    def should_notify_max(self, obj):
+        combined = f"{obj.title} {obj.city} {obj.work_format}".lower()
+        #is_remote = any(w in combined for w in ("удален", "удалён", "remote"))
+        #is_local = any(c in obj.city.lower() for c in ("иркутск", "братск", "москва"))
+        #return is_remote or is_local
+        return any(w in combined for w in ("удален", "удалён", "remote"))
+
+    def save_vacancy(self, company, ext_id, title, city, work_format, salary, url, pub_date=None):   
+        #_, created = Vacancy.objects.update_or_create(
+        obj, created = Vacancy.objects.update_or_create(
             company=company,
             external_id=str(ext_id),
             defaults={
@@ -99,6 +192,18 @@ class Command(BaseCommand):
                 "published_at": pub_date,
             }
         )
+        # Отправляем в Telegram ТОЛЬКО если вакансия впервые попала в базу
+        # if created:
+        if created and self.should_notify_max(obj):
+            #self.send_telegram(
+            self.send_max(
+                obj.get_company_display(),
+                obj.title,
+                obj.city,
+                obj.work_format,
+                obj.salary,
+                obj.url,
+            )
         return created
 
     def parse_sber(self):
@@ -126,7 +231,9 @@ class Command(BaseCommand):
                     continue
                 sal = f"от {v['salary_min']} ₽" if v.get("salary_min") else "Не указана"
                 link = "https://rabota." + f"sber.ru/search/{v['internalId']}"
-                if self.save_vacancy("sber", v["internalId"], v["title"], v.get("city"), "", sal, link, pub_date):
+                #if self.save_vacancy("sber", v["internalId"], v["title"], v.get("city"), "", sal, link, pub_date):                    
+                fmt = "Удаленка" if any(w in str(v).lower() for w in ("удален", "удалён", "remote")) else ""
+                if self.save_vacancy("sber", v["internalId"], v["title"], v.get("city"), fmt, sal, link, pub_date):                  
                     added += 1
             skip += take
             time.sleep(0.3)
@@ -195,7 +302,8 @@ class Command(BaseCommand):
                 fmt = "Удаленка" if any("удален" in t.lower() for t in tags) else "Офис/гибрид"
                 seo_slug = v.get("seoSlug", "")
                 url_slug = v.get("urlSlug", "")
-                link = v.get("redirectUrl") or ("https://www." + f"tbank.ru/career/vacancies/{seo_slug}/{url_slug}/")
+                #link = v.get("redirectUrl") or ("https://www." + f"tbank.ru/career/vacancies/{seo_slug}/{url_slug}/")
+                link = v.get("redirectUrl") or f"https://www.tbank.ru/career/it/vacancy/irkutsk/{seo_slug}/{url_slug}/"
                 if self.save_vacancy("tbank", ext_id, title, default_city, fmt, sal, link):
                     added += 1
             time.sleep(0.3)
@@ -239,8 +347,11 @@ class Command(BaseCommand):
                     sal = f"{s_from} {s_to}".strip() + " ₽"
                 else:
                     sal = "Не указана"
-                link = "https://rabota-" + f"vtb.ru/career/vacancy/{v['id']}"
-                if self.save_vacancy("vtb", v["id"], name, city, "", sal, link, pub_date):
+                #link = "https://rabota-" + f"vtb.ru/career/vacancy/{v['id']}"
+                link = f"https://rabota-vtb.ru/career/{v['id']}"
+                #if self.save_vacancy("vtb", v["id"], name, city, "", sal, link, pub_date):
+                fmt = "Удаленка" if any(w in str(v).lower() for w in ("удален", "удалён", "remote")) else ""
+                if self.save_vacancy("vtb", v["id"], name, city, fmt, sal, link, pub_date):
                     added += 1
             page += 1
             time.sleep(0.4)
@@ -389,7 +500,7 @@ class Command(BaseCommand):
                     continue
                 s_from, s_to = v.get("salaryFrom"), v.get("salaryTo")
                 sal = f"{'от ' + str(s_from) if s_from else ''} {'до ' + str(s_to) if s_to else ''}".strip() + " ₽" if (s_from or s_to) else "Не указана"
-                link = f"https://job." + f"rt.ru/vacancies/{v['id']}"
+                link = f"https://job." + f"rt.ru/vacancy/{v['id']}"
                 if self.save_vacancy("rostelecom", v["id"], v["name"], (v.get("city") or {}).get("name"), fmt_map.get(v.get("workFormat"), ""), sal, link):
                     added += 1
             if new_on_page == 0 or page + 1 >= data.get("totalPages", 0):
@@ -397,3 +508,78 @@ class Command(BaseCommand):
             page += 1
             time.sleep(0.2)
         self.stdout.write(f"  Ростелеком: добавлено новых {added}")
+        
+    def parse_yandex(self):
+        self.stdout.write("9/9 Парсинг Яндекса...")
+        base_url = "https://" + "yandex.ru"
+        next_url = f"{base_url}/jobs/api/jobs/publications?work_modes=remote&page_size=50"
+        cutoff = datetime.now(timezone.utc) - timedelta(days=1)
+        added = 0
+
+        while next_url:
+            r = requests.get(next_url, headers=HEADERS, verify=False, timeout=15)
+            if r.status_code != 200:
+                break
+            data = r.json()
+            for v in data.get("results", []):
+                mod_str = v.get("modified")
+                pub_date = datetime.fromisoformat(mod_str[:19] + "+00:00") if mod_str else None
+                if pub_date and pub_date < cutoff:
+                    continue
+
+                title = v.get("title", "")
+                vac_info = v.get("vacancy") or {}
+                skills = " ".join(s.get("name", "") for s in (vac_info.get("skills") or []))
+                service = (v.get("public_service") or {}).get("name", "")
+
+                if not is_relevant(f"{title} {skills} {service}"):
+                    continue
+
+                cities = ", ".join(c.get("name", "") for c in (vac_info.get("cities") or [])) or "Удалённо / РФ"
+                modes = ", ".join(m.get("name", "") for m in (vac_info.get("work_modes") or [])) or "Удалённый"
+                slug = v.get("publication_slug_url", "")
+                link = v.get("redirect_url") or f"{base_url}/jobs/vacancies/{slug}"
+
+                if self.save_vacancy("yandex", v["id"], title, cities, modes, "Не указана", link, pub_date):
+                    added += 1
+
+            nxt = data.get("next")
+            next_url = (base_url + nxt) if (nxt and nxt.startswith("/")) else nxt
+            time.sleep(0.3)
+
+        self.stdout.write(f"  Яндекс: добавлено новых {added}")
+
+    def parse_vk(self):
+        self.stdout.write("10/10 Парсинг VK...")
+        base_url = "https://team." + "vk.company"
+        next_url = f"{base_url}/career/api/v2/vacancies/?limit=50&remote=true"
+        added = 0
+
+        while next_url:
+            if next_url.startswith("http://"):
+                next_url = "https://" + next_url[7:]
+            r = requests.get(next_url, headers=HEADERS, verify=False, timeout=15)
+            if r.status_code != 200:
+                break
+            data = r.json()
+            for v in data.get("results", []):
+                title = v.get("title", "")
+                spec = (v.get("specialty") or {}).get("name", "")
+                area = (v.get("prof_area") or {}).get("name", "")
+                tags = " ".join(t.get("name", "") for t in (v.get("tags") or []))
+
+                if not is_relevant(f"{title} {spec} {area} {tags}"):
+                    continue
+
+                town = (v.get("town") or {}).get("name", "Удалённо")
+                raw_fmt = v.get("work_format") or ""
+                fmt = f"Удаленка ({raw_fmt})" if v.get("remote") else raw_fmt
+                link = f"{base_url}/vacancy/{v['id']}/"
+
+                if self.save_vacancy("vk", v["id"], title, town, fmt, "Не указана", link):
+                    added += 1
+
+            next_url = data.get("next")
+            time.sleep(0.2)
+
+        self.stdout.write(f"  VK: добавлено новых {added}")

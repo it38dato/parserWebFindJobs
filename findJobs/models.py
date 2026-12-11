@@ -10,6 +10,8 @@ class Vacancy(models.Model):
         ('beeline', 'Билайн'),
         ('megafon', 'МегаФон'),
         ('rostelecom', 'Ростелеком'),
+        ('yandex', 'Яндекс'),
+        ('vk', 'VK'),
     ]
 
     company = models.CharField("Компания", max_length=20, choices=COMPANY_CHOICES)

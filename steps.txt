@@ -566,3 +566,66 @@ crontab: installing new crontab
 Парсинг Ростелекома...
   Ростелеком: добавлено новых 0
 Парсинг всех 8 источников завершён!
+Task:
+Подключим отправку свежих вакансий прямо в Telegram через стандартный Bot API и библиотеку requests (без установки лишних пакетов) — как только парсер найдёт новую подходящую вакансию, она сразу придёт тебе в личку с кликабельной ссылкой.
+Decision:
+(envParserFindJobs) wslUbuntu$ python3 manage.py makemigrations
+(envParserFindJobs) wslUbuntu$ python3 manage.py migrate
+(envParserFindJobs) wslUbuntu$ curl -H "Authorization: TOKEN" "https://platform-api.max.ru/updates"
+(envParserFindJobs) wslUbuntu$ python3 manage.py runserver
+Watching for file changes with StatReloader
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 10, 2026 - 15:14:36
+Django version 5.2.20, using settings 'backendAggregator.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+[10/Dec/2026 15:15:01] "GET / HTTP/1.1" 200 239832
+[10/Dec/2026 15:15:07] "POST /refresh/ HTTP/1.1" 302 0
+[10/Dec/2026 15:15:08] "GET / HTTP/1.1" 200 240471
+[10/Dec/2026 15:15:15] "GET / HTTP/1.1" 200 177038
+Удалено старых вакансий: 0
+1/8 Парсинг Сбера...
+[10/Dec/2026 15:15:22] "GET / HTTP/1.1" 200 181359
+  Сбер: добавлено новых 4
+2/8 Парсинг Альфа-Банка...
+[10/Dec/2026 15:15:28] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:15:35] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:15:41] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:15:47] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:16:02] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:16:08] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:16:14] "GET / HTTP/1.1" 200 181359
+  Альфа-Банк: добавлено новых 0
+3/8 Парсинг Т-Банка...
+[10/Dec/2026 15:16:21] "GET / HTTP/1.1" 200 181223
+  Т-Банк: добавлено новых 0
+4/8 Парсинг ВТБ...
+[10/Dec/2026 15:16:28] "GET / HTTP/1.1" 200 181359
+  ВТБ: добавлено новых 0
+5/8 Парсинг МТС...
+  МТС: добавлено новых 0
+Парсинг Билайна...
+[10/Dec/2026 15:16:34] "GET / HTTP/1.1" 200 181359
+  Билайн: добавлено новых 0
+7/8 Парсинг МегаФона...
+[10/Dec/2026 15:16:41] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:16:49] "GET / HTTP/1.1" 200 181359
+  МегаФон: добавлено новых 0
+Парсинг Ростелекома...
+[10/Dec/2026 15:16:55] "GET / HTTP/1.1" 200 181359
+[10/Dec/2026 15:17:01] "GET / HTTP/1.1" 200 181359
+  Ростелеком: добавлено новых 0
+9/9 Парсинг Яндекса...
+  Яндекс: добавлено новых 0
+Парсинг всех 8 источников завершён!
+[10/Dec/2026 15:17:07] "GET / HTTP/1.1" 200 180998
+(envParserFindJobs) wslUbuntu$ pip install python-dotenv
+Task:
+- «Добавить в избранное / Снять из избранного» — массово защитить пачку вакансий от утренней автоочистки.
+- «Экспорт выбранных в CSV / Excel» — выгрузить подборку вакансий со ссылками и заметками в таблицу.
+- Через правую панель фильтров (list_filter) и поиск (search_fields) можно за секунду проверить, сколько свежих записей пришло от каждой из 10 компаний за сегодня, отфильтровать только позиции с указанной зарплатой или быстро удалить нерелевантные вакансии, если у какого-то банка поменялась вёрстка.

@@ -16,8 +16,10 @@ def index(request):
     q = request.GET.get('q', '').strip()
     company = request.GET.get('company', '').strip()
     city = request.GET.get('city', '').strip()
-    remote = request.GET.get('remote', '')
-    fav = request.GET.get('fav', '')
+    # remote = request.GET.get('remote', '')
+    # fav = request.GET.get('fav', '')
+    remote = request.GET.get('remote', '').strip()
+    fav = request.GET.get('fav', '').strip()
 
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(city__icontains=q))
@@ -25,10 +27,27 @@ def index(request):
         qs = qs.filter(company=company)
     if city:
         qs = qs.filter(city__icontains=city)
-    if remote == '1':
-        qs = qs.filter(Q(work_format__icontains='удален') | Q(work_format__icontains='remote'))
-    if fav == '1':
+    # if remote == '1':
+    if remote:
+        qs = qs.filter(
+            Q(work_format__contains='удален') |
+            Q(work_format__contains='Удален') |
+            Q(work_format__contains='удалён') |
+            Q(work_format__contains='Удалён') |
+            Q(work_format__icontains='remote') |
+            Q(title__contains='удален') |
+            Q(title__contains='Удален') |
+            Q(title__contains='удалён') |
+            Q(title__contains='Удалён') |
+            Q(city__contains='удален') |
+            Q(city__contains='Удален') |
+            Q(city__contains='удалён') |
+            Q(city__contains='Удалён')
+        )
+    # if fav == '1':
+    if fav:
         qs = qs.filter(is_favorite=True)
+
 
     context = {
         'findJobs': qs[:200],  # Показываем до 200 последних подходящих вакансий
@@ -39,7 +58,7 @@ def index(request):
         'selected_city': city,
         'selected_remote': remote,
         'selected_fav': fav,
-        'is_parsing': IS_PARSING,  # <-- Добавьте эту строку
+        'is_parsing': IS_PARSING,
     }
     return render(request, 'findJobs/index.html', context)
 
