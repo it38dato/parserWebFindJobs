@@ -1,0 +1,8 @@
+beautifulsoup4==4.15.0
+requests==2.34.2
+Django==5.2.20
+python-dotenv==1.2.4
+psycopg[binary]>=3.1.0
+dj-database-url>=2.1.0
+gunicorn>=21.2.0
+whitenoise>=6.6.0

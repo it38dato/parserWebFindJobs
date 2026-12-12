@@ -629,3 +629,73 @@ Task:
 - «Добавить в избранное / Снять из избранного» — массово защитить пачку вакансий от утренней автоочистки.
 - «Экспорт выбранных в CSV / Excel» — выгрузить подборку вакансий со ссылками и заметками в таблицу.
 - Через правую панель фильтров (list_filter) и поиск (search_fields) можно за секунду проверить, сколько свежих записей пришло от каждой из 10 компаний за сегодня, отфильтровать только позиции с указанной зарплатой или быстро удалить нерелевантные вакансии, если у какого-то банка поменялась вёрстка.
+Task:
+Упаковать проект в Docker + PostgreSQL с выносом ключевых слов в админку для продажи под ключ на фрилансе
+Decision:
+(envParserFindJobs) wslUbuntu$ pip install -r requirements.txt
+(envParserFindJobs) wslUbuntu$ python3 manage.py makemigrations
+(envParserFindJobs) wslUbuntu$ docker compose up -d --build
+(envParserFindJobs) wslUbuntu$ docker compose up -d web
+(envParserFindJobs) wslUbuntu$ docker compose logs --tail=20 web
+(envParserFindJobs) wslUbuntu$ docker compose exec web python manage.py createsuperuser
+(envParserFindJobs) wslUbuntu$ docker compose logs -f scheduler
+(envParserFindJobs) wslUbuntu$ docker compose restart scheduler
+(envParserFindJobs) wslUbuntu$ docker compose logs -f scheduler
+(envParserFindJobs) wslUbuntu$ docker compose restart scheduler web
+(envParserFindJobs) wslUbuntu$ docker compose logs -f scheduler
+(envParserFindJobs) wslUbuntu$ docker compose exec db psql -U jobs_user -d jobs_db
+jobs_db=# \dt
+                  List of relations
+ Schema |            Name            | Type  | Owner 
+--------+----------------------------+-------+-------
+ public | auth_group                 | table | Flvby
+ public | auth_group_permissions     | table | Flvby
+ public | auth_permission            | table | Flvby
+ public | auth_user                  | table | Flvby
+ public | auth_user_groups           | table | Flvby
+ public | auth_user_user_permissions | table | Flvby
+ public | django_admin_log           | table | Flvby
+ public | django_content_type        | table | Flvby
+ public | django_migrations          | table | Flvby
+ public | django_session             | table | Flvby
+ public | findJobs_parsersettings    | table | Flvby
+ public | findJobs_vacancy           | table | Flvby
+(12 rows)
+jobs_db=# SELECT COUNT(*) FROM "findJobs_vacancy";
+ count 
+-------
+   177
+(1 row)
+jobs_db=# SELECT company, COUNT(*) FROM "findJobs_vacancy" GROUP BY company;
+  company   | count 
+------------+-------
+ vk         |    46
+ yandex     |     1
+ megafon    |    27
+ beeline    |    26
+ vtb        |     3
+ sber       |    17
+ alfa       |     3
+ rostelecom |    54
+(8 rows) 
+jobs_db=# SELECT id, company, title, city, salary FROM "findJobs_vacancy" LIMIT 10;
+ id | company |                         title                         |      city      |   salary   
+----+---------+-------------------------------------------------------+----------------+------------
+  7 | sber    | Стажер-инженер AI-агента                              | г Москва       | Не указана
+  9 | sber    | Инженер по сопровождению (Глобальные рынки)           | г Москва       | Не указана
+ 11 | sber    | Стажер Data science в управление модельных рисков     | г Москва       | Не указана
+ 12 | sber    | Стажер (сопровождение дежурная смена)                 | г Москва       | Не указана
+ 13 | sber    | Middle Python разработчик (офис, Новосибирск)         | г Новосибирск  | Не указана
+ 14 | sber    | Senior ML Engineer                                    | г Москва       | Не указана
+ 15 | sber    | Ведущий разработчик дистрибутива SberOS (Новосибирск) | г Новосибирск  | Не указана
+ 16 | sber    | Инженер удостоверяющего центра                        | г Екатеринбург | Не указана
+ 17 | sber    | Специалист технической поддержки STACK                | г Москва       | Не указана
+ 19 | alfa    | Промпт-инженер                                        | moskva         | Не указана
+(10 rows)
+jobs_db=# SELECT * FROM "findJobs_parsersettings";
+ id |                                                                          keywords                                                                          |                                             stop_words                                             | only_remote_notify | days_to_parse 
+----+------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+--------------------+---------------
+  1 | linux, python, поддержк, администратор, sql, engineer, develop, разработчик, программист, инженер, сетев, инфраструктур, devops, data, it, ит, иб, waf, ml | охране труда, бухгалтер, бригадир, монтажник, энергетик, офиса продаж, прямых продаж, руководитель | t                  |             1
+(1 row)  
+jobs_db=# \q
+(envParserFindJobs) wslUbuntu$ docker compose stop

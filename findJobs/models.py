@@ -34,3 +34,36 @@ class Vacancy(models.Model):
 
     def __str__(self):
         return f"[{self.get_company_display()}] {self.title} ({self.city})"
+
+class ParserSettings(models.Model):
+    keywords = models.TextField(
+        "Ключевые слова (через запятую)",
+        default="linux, python, поддержк, администратор, sql, engineer, develop, разработчик, программист, инженер, сетев, инфраструктур, devops, data, it, ит, иб, waf, ml",
+        help_text="Вакансия сохраняется, если в названии или тегах есть хотя бы одно из этих слов"
+    )
+    stop_words = models.TextField(
+        "Стоп-слова (через запятую)",
+        blank=True,
+        default="охране труда, бухгалтер, бригадир, монтажник, энергетик, офиса продаж, прямых продаж, руководитель",
+        help_text="Вакансия отбрасывается, если содержит любое из этих слов"
+    )
+    only_remote_notify = models.BooleanField(
+        "Уведомлять в MAX только об удалёнке",
+        default=True
+    )
+    days_to_parse = models.PositiveIntegerField(
+        "За сколько дней собирать вакансии",
+        default=1
+    )
+
+    class Meta:
+        verbose_name = "Настройки парсера"
+        verbose_name_plural = "Настройки парсера"
+
+    def __str__(self):
+        return "Глобальные настройки парсера и фильтров"
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj

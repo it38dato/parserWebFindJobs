@@ -6,7 +6,7 @@ import requests
 from bs4 import BeautifulSoup
 from datetime import datetime, timedelta, timezone
 from django.core.management.base import BaseCommand
-from findJobs.models import Vacancy
+from findJobs.models import Vacancy, ParserSettings
 from django.conf import settings
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -37,6 +37,7 @@ MONTHS_RU = {
     "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12
 }
 
+'''
 def is_relevant(text):
     t = text.lower()
     if any(sw in t for sw in STOP_WORDS):
@@ -44,6 +45,23 @@ def is_relevant(text):
     has_kw = any(w in t for w in KEYWORDS)
     has_ex = any(re.search(rf'\b{w}\b', t) for w in EXACT_WORDS)
     return has_kw or has_ex
+'''
+def is_relevant(text, keywords_list, stop_words_list):
+    t = text.lower()
+    if any(sw in t for sw in stop_words_list if sw):
+        return False
+    if not keywords_list:
+        return True
+    for kw in keywords_list:
+        if not kw:
+            continue
+        if len(kw) <= 3:
+            if re.search(rf'\b{re.escape(kw)}\b', t):
+                return True
+        elif kw in t:
+            return True
+    return False
+
 
 def parse_ru_date(date_str):
     match = re.search(r'(\d{1,2})\s+([а-я]+)\s+(\d{4})', date_str.lower())
@@ -58,9 +76,15 @@ def parse_ru_date(date_str):
 class Command(BaseCommand):
     help = "Запускает парсинг вакансий и сохраняет новые в БД"
 
-    def handle(self, *args, **options):        
+    def handle(self, *args, **options):
         from django.db.models import Q
         from django.utils import timezone as dj_tz
+        
+        cfg = ParserSettings.get_solo()
+        self.kw = [x.strip().lower() for x in cfg.keywords.split(",") if x.strip()]
+        self.sw = [x.strip().lower() for x in cfg.stop_words.split(",") if x.strip()]
+        self.days = cfg.days_to_parse
+        self.only_remote_notify = cfg.only_remote_notify
 
         #cutoff = dj_tz.now() - timedelta(days=1)
         #deleted_count, _ = Vacancy.objects.filter(
@@ -172,6 +196,8 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING(f"Ошибка отправки в MAX: {e}"))
 
     def should_notify_max(self, obj):
+        if not self.only_remote_notify:
+            return True
         combined = f"{obj.title} {obj.city} {obj.work_format}".lower()
         #is_remote = any(w in combined for w in ("удален", "удалён", "remote"))
         #is_local = any(c in obj.city.lower() for c in ("иркутск", "братск", "москва"))
@@ -227,7 +253,9 @@ class Command(BaseCommand):
                 if pub_date < cutoff:
                     stop = True
                     break
-                if not is_relevant(f"{v.get('title', '')} {v.get('specialization', '')}"):
+                #if not is_relevant(f"{v.get('title', '')} {v.get('specialization', '')}"):
+                if not is_relevant(f"{v.get('title', '')} {v.get('specialization', '')}", self.kw, self.sw):
+    
                     continue
                 sal = f"от {v['salary_min']} ₽" if v.get("salary_min") else "Не указана"
                 link = "https://rabota." + f"sber.ru/search/{v['internalId']}"
@@ -259,7 +287,8 @@ class Command(BaseCommand):
                 pub_date = datetime.fromisoformat(date_str[:19] + "+00:00")
                 if pub_date < cutoff:
                     continue
-                if not is_relevant(f"{v.get('name', '')} {v.get('groupName', '')}"):
+                #if not is_relevant(f"{v.get('name', '')} {v.get('groupName', '')}"):
+                if not is_relevant(f"{v.get('name', '')} {v.get('groupName', '')}", self.kw, self.sw):
                     continue
                 slug = v.get("slug", "")
                 city = slug.split("/")[1] if len(slug.split("/")) > 1 else "Не указан"
@@ -295,7 +324,8 @@ class Command(BaseCommand):
                 title = v.get("title", "")
                 cat = v.get("category", "")
                 tags = v.get("tags") or []
-                if not (is_relevant(f"{title} {cat} {' '.join(tags)}") or cat == "tcareer_it"):
+                #if not (is_relevant(f"{title} {cat} {' '.join(tags)}") or cat == "tcareer_it"):
+                if not is_relevant(f"{title} {cat} {' '.join(tags)}", self.kw, self.sw) or cat == "tcareer_it":
                     continue
                 ext_id = v.get("urlSlug") or title
                 sal = v.get("salary") or "Не указана"
@@ -337,7 +367,8 @@ class Command(BaseCommand):
                     break
                 name = v.get("name", "")
                 roles = " ".join(r.get("name", "") for r in (v.get("professional_roles") or []))
-                if not is_relevant(f"{name} {roles}"):
+                #if not is_relevant(f"{name} {roles}"):
+                if not is_relevant(f"{name} {roles}", self.kw, self.sw):
                     continue
                 city = (v.get("area") or {}).get("name", "Не указан")
                 sal_obj = v.get("salary_range") or v.get("salary")
@@ -392,7 +423,8 @@ class Command(BaseCommand):
                         stop_cat = True
                         break
                     title = parts[4]
-                    if not is_relevant(f"{title} {parts[1]}"):
+                    #if not is_relevant(f"{title} {parts[1]}"):
+                    if not is_relevant(f"{title} {parts[1]}", self.kw, self.sw):
                         continue
                     ext_id = card["href"].rstrip("/").split("/")[-1]
                     sal = next((p for p in parts if "₽" in p), "Не указана")
@@ -418,7 +450,8 @@ class Command(BaseCommand):
             if not results:
                 break
             for v in results:
-                if not is_relevant(f"{v.get('name', '')} {v.get('role', '')}"):
+                #if not is_relevant(f"{v.get('name', '')} {v.get('role', '')}"):
+                if not is_relevant(f"{v.get('name', '')} {v.get('role', '')}", self.kw, self.sw):
                     continue
                 cities = ", ".join(v.get("city") or [])
                 formats = ", ".join(v.get("work_format") or [])
@@ -461,7 +494,8 @@ class Command(BaseCommand):
                     continue
                 city, title = parts[0], parts[2]
                 spec = parts[3] if len(parts) > 3 else ""
-                if not is_relevant(f"{title} {spec}"):
+                #if not is_relevant(f"{title} {spec}"):
+                if not is_relevant(f"{title} {spec}", self.kw, self.sw):
                     continue
                 id_match = re.search(r'-(\d+)$', card["href"])
                 ext_id = id_match.group(1) if id_match else card["href"]
@@ -496,7 +530,8 @@ class Command(BaseCommand):
                 seen.add(v["id"])
                 new_on_page += 1
                 dirs = " ".join(d.get("name", "") for d in (v.get("directions") or []))
-                if not is_relevant(f"{v.get('name', '')} {dirs}"):
+                #if not is_relevant(f"{v.get('name', '')} {dirs}"):
+                if not is_relevant(f"{v.get('name', '')} {dirs}", self.kw, self.sw):
                     continue
                 s_from, s_to = v.get("salaryFrom"), v.get("salaryTo")
                 sal = f"{'от ' + str(s_from) if s_from else ''} {'до ' + str(s_to) if s_to else ''}".strip() + " ₽" if (s_from or s_to) else "Не указана"
@@ -532,7 +567,8 @@ class Command(BaseCommand):
                 skills = " ".join(s.get("name", "") for s in (vac_info.get("skills") or []))
                 service = (v.get("public_service") or {}).get("name", "")
 
-                if not is_relevant(f"{title} {skills} {service}"):
+                #if not is_relevant(f"{title} {skills} {service}"):
+                if not is_relevant(f"{title} {skills} {service}", self.kw, self.sw):
                     continue
 
                 cities = ", ".join(c.get("name", "") for c in (vac_info.get("cities") or [])) or "Удалённо / РФ"
@@ -568,7 +604,8 @@ class Command(BaseCommand):
                 area = (v.get("prof_area") or {}).get("name", "")
                 tags = " ".join(t.get("name", "") for t in (v.get("tags") or []))
 
-                if not is_relevant(f"{title} {spec} {area} {tags}"):
+                #if not is_relevant(f"{title} {spec} {area} {tags}"):
+                if not is_relevant(f"{title} {spec} {area} {tags}", self.kw, self.sw):
                     continue
 
                 town = (v.get("town") or {}).get("name", "Удалённо")

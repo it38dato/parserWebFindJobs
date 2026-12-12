@@ -2,8 +2,7 @@ import csv
 from django.contrib import admin, messages
 from django.http import HttpResponse
 from django.utils.html import format_html
-from .models import Vacancy
-
+from .models import Vacancy, ParserSettings
 
 @admin.action(description="⭐ Добавить выбранные в избранное (защитить от удаления)")
 def make_favorite(modeladmin, request, queryset):
@@ -79,3 +78,13 @@ class VacancyAdmin(admin.ModelAdmin):
     @admin.display(description="Ссылка")
     def open_link(self, obj):
         return format_html('<a href="{}" target="_blank">Открыть ↗</a>', obj.url)
+
+@admin.register(ParserSettings)
+class ParserSettingsAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'only_remote_notify', 'days_to_parse')
+
+    def has_add_permission(self, request):
+        return not ParserSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False

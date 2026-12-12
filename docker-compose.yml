@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jobs_db}
+      POSTGRES_USER: ${POSTGRES_USER:-jobs_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobs_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobs_user} -d ${POSTGRES_DB:-jobs_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: always
+    command: >
+      sh -c "python manage.py collectstatic --noinput &&
+             python manage.py migrate &&
+             python manage.py init_admin &&
+             gunicorn backendAggregator.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-jobs_user}:${POSTGRES_PASSWORD:-jobs_pass}@db:5432/${POSTGRES_DB:-jobs_db}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    build: .
+    restart: always
+    command: >
+      sh -c "while true; do
+               python manage.py parse_jobs;
+               sleep 10800;
+             done"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-jobs_user}:${POSTGRES_PASSWORD:-jobs_pass}@db:5432/${POSTGRES_DB:-jobs_db}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
