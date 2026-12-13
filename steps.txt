@@ -699,3 +699,13 @@ jobs_db=# SELECT * FROM "findJobs_parsersettings";
 (1 row)  
 jobs_db=# \q
 (envParserFindJobs) wslUbuntu$ docker compose stop
+Task:
+Чтобы собрать чистый ZIP-архив для передачи заказчику без твоего .env, локальной базы данных, логов и тестовых скриптов, выполни одну команду zip в терминале WSL.
+Decision:
+wslUbuntu$ sudo apt-get update && sudo apt-get install -y zip
+...
+Reading package lists... Done
+E: dpkg was interrupted, you must manually run 'sudo dpkg --configure -a' to correct the problem. 
+wslUbuntu$ sudo dpkg --configure -a && sudo apt-get install -y zip
+wslUbuntu$ zip -r ../job_aggregator_release.zip . -x "*.git*" ".env" "db.sqlite3" "*.log" "staticfiles/*" "*__pycache__*" "*.pyc" "test*" "parser*.py" "steps.txt" "scripts/*" "*.png"
+wslUbuntu$ unzip -l ../job_aggregator_release.zip
