@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from django.core.management.base import BaseCommand
 from findJobs.models import Vacancy, ParserSettings
 from django.conf import settings
+from curl_cffi import requests as cffi_requests
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 urllib3.util.connection.HAS_IPV6 = False  # Принудительно используем только IPv4
@@ -113,6 +114,17 @@ class Command(BaseCommand):
             ("Ростелеком", self.parse_rostelecom),
             ("Яндекс", self.parse_yandex),
             ("VK", self.parse_vk),
+            ("Лаборатория Касперского", self.parse_kaspersky),
+            ("НТЦ БУЛАТ", self.parse_bulat),
+            ("2ГИС", self.parse_2gis),
+            ("Базальт СПО", self.parse_basealt),
+            ("Авиасейлс", self.parse_aviasales),
+            ("ИНК", self.parse_ink),
+            ("Газпром", self.parse_gazprom),
+            ("Полюс", self.parse_polyus),
+            ("Норникель", self.parse_nornickel),
+            ("Полиметалл", self.parse_polymetal),
+            ("Wildberries (RWB)", self.parse_rwb),
         ]
         for name, func in parsers:
             try:
@@ -233,7 +245,7 @@ class Command(BaseCommand):
         return created
 
     def parse_sber(self):
-        self.stdout.write("1/8 Парсинг Сбера...")
+        self.stdout.write("1 Парсинг Сбера...")
         url = "https://rabota." + "sber.ru/public/app-candidate-public-api-gateway/api/v1/publications"
         cutoff = datetime.now(timezone.utc) - timedelta(days=1)
         added, skip, take = 0, 0, 50
@@ -268,7 +280,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  Сбер: добавлено новых {added}")
 
     def parse_alfa(self):
-        self.stdout.write("2/8 Парсинг Альфа-Банка...")
+        self.stdout.write("2 Парсинг Альфа-Банка...")
         url = "https://job." + "alfabank.ru/api/vacancies"
         cutoff = datetime.now(timezone.utc) - timedelta(days=1)
         added, skip, take = 0, 0, 50
@@ -304,7 +316,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  Альфа-Банк: добавлено новых {added}")
 
     def parse_tbank(self):
-        self.stdout.write("3/8 Парсинг Т-Банка...")
+        self.stdout.write("3 Парсинг Т-Банка...")
         urls = [
             ("https://www." + "tbank.ru/career/vacancies/all/irkutsk/", "Иркутск"),
             ("https://www." + "tbank.ru/career/vacancies/it/", "Россия / Удалёнка"),
@@ -340,7 +352,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  Т-Банк: добавлено новых {added}")
 
     def parse_vtb(self):
-        self.stdout.write("4/8 Парсинг ВТБ...")
+        self.stdout.write("4 Парсинг ВТБ...")
         base_url = "https://rabota-" + "vtb.ru/career"
         cutoff = datetime.now(timezone.utc) - timedelta(days=1)
         added, page = 0, 1
@@ -389,7 +401,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  ВТБ: добавлено новых {added}")
     
     def parse_mts(self):
-        self.stdout.write("5/8 Парсинг МТС...")
+        self.stdout.write("5 Парсинг МТС...")
         #base_url = "https://job." + "mts.ru/vacancies"
         base_url = "https://job." + "mts.ru"
         cutoff = datetime.now(timezone.utc) - timedelta(days=1)
@@ -438,7 +450,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  МТС: добавлено новых {added}")
 
     def parse_beeline(self):
-        self.stdout.write("Парсинг Билайна...")
+        self.stdout.write("6 Парсинг Билайна...")
         url = "https://job." + "beeline.ru/api/v1/vacancies/"
         added, offset, limit = 0, 0, 100
         while True:
@@ -467,7 +479,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  Билайн: добавлено новых {added}")
 
     def parse_megafon(self):
-        self.stdout.write("7/8 Парсинг МегаФона...")
+        self.stdout.write("7 Парсинг МегаФона...")
         base_url = "https://job." + "megafon.ru"
         catalog_url = f"{base_url}/vacancy/all/it-reshenia"
         added = 0
@@ -508,7 +520,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  МегаФон: добавлено новых {added}")
 
     def parse_rostelecom(self):
-        self.stdout.write("Парсинг Ростелекома...")
+        self.stdout.write("8 Парсинг Ростелекома...")
         url = "https://job." + "rt.ru/backend/api/vacancies"
         fmt_map = {"remote": "Удаленка", "onsite": "В офисе", "hybrid": "Гибрид"}
         added = 0
@@ -545,7 +557,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  Ростелеком: добавлено новых {added}")
         
     def parse_yandex(self):
-        self.stdout.write("9/9 Парсинг Яндекса...")
+        self.stdout.write("9 Парсинг Яндекса...")
         base_url = "https://" + "yandex.ru"
         next_url = f"{base_url}/jobs/api/jobs/publications?work_modes=remote&page_size=50"
         cutoff = datetime.now(timezone.utc) - timedelta(days=1)
@@ -586,7 +598,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  Яндекс: добавлено новых {added}")
 
     def parse_vk(self):
-        self.stdout.write("10/10 Парсинг VK...")
+        self.stdout.write("10 Парсинг VK...")
         base_url = "https://team." + "vk.company"
         next_url = f"{base_url}/career/api/v2/vacancies/?limit=50&remote=true"
         added = 0
@@ -620,3 +632,577 @@ class Command(BaseCommand):
             time.sleep(0.2)
 
         self.stdout.write(f"  VK: добавлено новых {added}")
+
+    def parse_kaspersky(self):
+        self.stdout.write("11 Парсинг Лаборатории Касперского...")
+        base_url = "https://careers." + "kaspersky.ru"
+        added = 0
+        seen = set()
+
+        for page in range(1, 15):
+            params = {"page": page} if page > 1 else {}
+            r = requests.get(f"{base_url}/vacancies", params=params, headers=HEADERS, verify=False, timeout=15)
+            r.encoding = "utf-8"
+            if r.status_code != 200:
+                break
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            links = soup.find_all("a", attrs={"data-testid": "goto-vacancy-link"})
+            if not links:
+                break
+
+            new_on_page = 0
+            for a in links:
+                href = a.get("href", "")
+                if not href.startswith("/vacancy/") or href in seen:
+                    continue
+                seen.add(href)
+                new_on_page += 1
+
+                title = a.get_text(strip=True)
+                card = a.find_parent("div") or a.parent.parent
+                cat_tag = card.find(attrs={"data-testid": re.compile(r"^vacancy-tag-category-")}) if card else None
+                city_tags = card.find_all(attrs={"data-testid": re.compile(r"^vacancy-tag-city-")}) if card else []
+
+                category = cat_tag.get_text(strip=True) if cat_tag else ""
+                cities_list = [c.get_text(strip=True) for c in city_tags]
+                cities_str = ", ".join(cities_list) or "Не указан"
+
+                if not is_relevant(f"{title} {category}", self.kw, self.sw):
+                    continue
+
+                is_remote = any(w in cities_str.lower() for w in ("вся россия", "удален", "удалён", "remote"))
+                fmt = "Удаленка" if is_remote else "Офис/гибрид"
+                ext_id = href.rstrip("/").split("/")[-1]
+                link = base_url + href
+
+                if self.save_vacancy("kaspersky", ext_id, title, cities_str, fmt, "Не указана", link):
+                    added += 1
+
+            if new_on_page == 0:
+                break
+            time.sleep(0.3)
+
+        self.stdout.write(f"  Лаборатория Касперского: добавлено новых {added}")
+
+    def parse_bulat(self):
+        self.stdout.write("12 Парсинг НТЦ БУЛАТ...")
+        url = "https://www." + "opk-bulat.ru/about/vacancy/"
+        r = requests.get(url, headers=HEADERS, verify=False, timeout=15)
+        r.encoding = "utf-8"
+        if r.status_code != 200:
+            return
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        added = 0
+
+        for a in soup.find_all("a", href=True):
+            subtitle = a.find("div", class_="subtitle")
+            if not subtitle:
+                continue
+
+            title = subtitle.get_text(strip=True)
+            paragraphs = [p.get_text(strip=True) for p in a.find_all("p") if p.get_text(strip=True)]
+            city = paragraphs[0] if len(paragraphs) > 0 else "Москва"
+            desc = paragraphs[1] if len(paragraphs) > 1 else ""
+
+            if not is_relevant(f"{title} {desc}", self.kw, self.sw):
+                continue
+
+            href = a["href"].split("?")[0]
+            ext_id = href.rstrip("/").split("/")[-1] or title
+            is_remote = any(w in f"{title} {city} {desc}".lower() for w in ("удален", "удалён", "remote"))
+            fmt = "Удаленка" if is_remote else "Офис"
+
+            if self.save_vacancy("bulat", ext_id, title, city, fmt, "Не указана", href):
+                added += 1
+
+        self.stdout.write(f"  НТЦ БУЛАТ: добавлено новых {added}")
+
+    def parse_2gis(self):
+        self.stdout.write("13 Парсинг 2ГИС...")
+        base_url = "https://job." + "2gis.ru"
+        added = 0
+        seen = set()
+
+        for page in range(1, 10):
+            params = {"page": page} if page > 1 else {}
+            r = requests.get(f"{base_url}/vacancies", params=params, headers=HEADERS, verify=False, timeout=15)
+            r.encoding = "utf-8"
+            if r.status_code != 200:
+                break
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            links = [a for a in soup.find_all("a", href=True) if re.match(r"^/vacancies/[^/]+/\d+$", a["href"])]
+            if not links:
+                break
+
+            new_on_page = 0
+            for a in links:
+                href = a["href"]
+                if href in seen:
+                    continue
+                seen.add(href)
+                new_on_page += 1
+
+                h4 = a.find("h4")
+                if not h4:
+                    continue
+                title = h4.get_text(strip=True)
+                p = a.find("p")
+                desc = p.get_text(strip=True) if p else ""
+                chips = [c.get_text(strip=True) for c in a.find_all(attrs={"data-slot": "chip"})]
+                chips_str = " ".join(chips)
+
+                if not is_relevant(f"{title} {chips_str} {desc}", self.kw, self.sw):
+                    continue
+
+                is_remote = any("удалён" in c.lower() or "удален" in c.lower() for c in chips)
+                fmt = "Удаленка" if is_remote else "Офис/гибрид"
+                city = chips[-1] if chips else "Не указан"
+                ext_id = href.rstrip("/").split("/")[-1]
+                link = base_url + href
+
+                if self.save_vacancy("2gis", ext_id, title, city, fmt, "Не указана", link):
+                    added += 1
+
+            if new_on_page == 0:
+                break
+            time.sleep(0.3)
+
+        self.stdout.write(f"  2ГИС: добавлено новых {added}")
+
+    def parse_basealt(self):
+        self.stdout.write("14 Парсинг Базальт СПО...")
+        base_url = "https://www." + "basealt.ru"
+        to_visit = [f"{base_url}/vacancies"]
+        visited = set()
+        added = 0
+
+        while to_visit:
+            curr_url = to_visit.pop(0)
+            if curr_url in visited:
+                continue
+            visited.add(curr_url)
+
+            r = requests.get(curr_url, headers=HEADERS, verify=False, timeout=15)
+            r.encoding = "utf-8"
+            if r.status_code != 200:
+                continue
+
+            soup = BeautifulSoup(r.text, "html.parser")
+
+            # Собираем ссылки пагинации (page-2, page-3 и т.д.)
+            for pag_a in soup.find_all("a", href=True):
+                href = pag_a["href"]
+                if "/vacancies/page-" in href:
+                    full_pag = href if href.startswith("http") else base_url + href
+                    if full_pag not in visited and full_pag not in to_visit:
+                        to_visit.append(full_pag)
+
+            for copy_a in soup.find_all("a", class_="copy-url", href=True):
+                card = copy_a.find_parent("div")
+                while card and not card.find("h2"):
+                    card = card.parent
+                if not card:
+                    continue
+
+                h2 = card.find("h2")
+                title = h2.get_text(strip=True) if h2 else ""
+                if not title:
+                    continue
+
+                card_text = card.get_text(" ", strip=True)
+                if not is_relevant(f"{title} {card_text[:400]}", self.kw, self.sw):
+                    continue
+
+                # Извлекаем город(а) из верхнего блока карточки до заголовка h2
+                header_block = copy_a.find_parent("div").parent if copy_a.find_parent("div") else None
+                city = header_block.get_text(" ", strip=True).replace("Cсылка скопирована в буфер обмена", "").strip() if header_block else "Москва"
+                city = city or "Москва"
+
+                is_remote = any(w in card_text.lower() for w in ("удален", "удалён", "remote"))
+                fmt = "Удаленка" if is_remote else "Офис/гибрид"
+
+                raw_href = copy_a["href"]
+                link = raw_href if raw_href.startswith("http") else base_url + raw_href
+                ext_id = raw_href.split("#")[-1] if "#" in raw_href else title
+
+                if self.save_vacancy("basealt", ext_id, title, city, fmt, "Не указана", link):
+                    added += 1
+
+            time.sleep(0.3)
+
+        self.stdout.write(f"  Базальт СПО: добавлено новых {added}")
+
+    def parse_aviasales(self):
+        self.stdout.write("15 Парсинг Авиасейлс...")
+        api_url = "https://vacancies-app." + "aviasales.ru/api/vacancies"
+        r = requests.get(api_url, params={"language": "ru"}, headers=HEADERS, verify=False, timeout=15)
+        if r.status_code != 200:
+            return
+
+        added = 0
+        for v in r.json():
+            title = (v.get("position") or "").strip()
+            tags = " ".join(v.get("tags") or [])
+            team = (v.get("team") or {}).get("name", "")
+
+            if not is_relevant(f"{title} {tags} {team}", self.kw, self.sw):
+                continue
+
+            work_place = v.get("workPlace") or ""
+            is_remote = "удалён" in work_place.lower() or "удален" in work_place.lower()
+            fmt = "Удаленка" if is_remote else (work_place or "Офис/гибрид")
+            city = "Удалённо" if is_remote else "Не указан"
+            link = f"https://aviasales.ru/about/vacancies/{v['id']}"
+
+            if self.save_vacancy("aviasales", v["id"], title, city, fmt, "Не указана", link):
+                added += 1
+
+        self.stdout.write(f"  Авиасейлс: добавлено новых {added}")
+
+    def parse_ink(self):
+        self.stdout.write("16 Парсинг ИНК...")
+        base_url = "https://" + "irkutskoil.ru"
+        api_url = f"{base_url}/api/vacancies/"
+        added = 0
+        seen = set()
+        page = 1
+        total_pages = 1
+
+        while page <= total_pages and page <= 30:
+            params = {
+                "q": "",
+                "organization": "",
+                "schedule": "",
+                "type": "",
+                "education": "false",
+                "hot": "false",
+                "PAGEN_1": page,
+                "page": page,
+            }
+            r = requests.get(api_url, params=params, headers=HEADERS, verify=False, timeout=15)
+            if r.status_code != 200:
+                break
+
+            data = r.json()
+            total_pages = (data.get("nav") or {}).get("total", 1)
+            items = data.get("items") or []
+            if not items:
+                break
+
+            new_on_page = 0
+            for v in items:
+                code = v.get("code") or v.get("detailPageUrl", "")
+                if not code or code in seen:
+                    continue
+                seen.add(code)
+                new_on_page += 1
+
+                title = (v.get("name") or "").strip()
+                orgs = " ".join(o.get("name", "") for o in (v.get("organization") or []))
+                v_type = (v.get("type") or {}).get("value", "")
+
+                if not is_relevant(f"{title} {orgs} {v_type}", self.kw, self.sw):
+                    continue
+
+                city = (v.get("location") or {}).get("value") or (v.get("city") or {}).get("value") or "Иркутская область"
+                sched = (v.get("schedule") or {}).get("value", "").strip()
+                is_remote = "удален" in f"{title} {sched}".lower() or "удалён" in f"{title} {sched}".lower()
+                fmt = "Удаленка" if is_remote else (sched or "Офис/вахта")
+
+                detail_path = v.get("detailPageUrl") or f"/career/vacancies/{code}/"
+                link = detail_path if detail_path.startswith("http") else base_url + detail_path
+
+                if self.save_vacancy("ink", code, title, city, fmt, "Не указана", link):
+                    added += 1
+
+            if new_on_page == 0:
+                break
+            page += 1
+            time.sleep(0.2)
+
+        self.stdout.write(f"  ИНК: добавлено новых {added}")
+
+    def parse_gazprom(self):
+        self.stdout.write("17 Парсинг Газпрома...")
+        base_url = "https://www." + "gazpromvacancy.ru"
+        added = 0
+        seen = set()
+
+        for page in range(1, 25):
+            url = f"{base_url}/vacancies/" if page == 1 else f"{base_url}/vacancies/page/{page}/"
+            r = requests.get(url, headers=HEADERS, verify=False, timeout=15)
+            r.encoding = "utf-8"
+            if r.status_code != 200:
+                break
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            links = [a for a in soup.find_all("a", href=True) if "vacancies/job/" in a["href"]]
+            if not links:
+                break
+
+            new_on_page = 0
+            for a in links:
+                href = a["href"].lstrip("/")
+                if href in seen:
+                    continue
+                seen.add(href)
+                new_on_page += 1
+
+                title = " ".join(a.get_text(strip=True).split())
+                card = a.find_parent("div", class_="body")
+                outer = card.parent if card and card.parent else card
+                full_text = " ".join(outer.stripped_strings) if outer else title
+
+                if not is_relevant(f"{title} {full_text}", self.kw, self.sw):
+                    continue
+
+                # Извлекаем регион (обычно идёт сразу после даты)
+                strings = [s.strip() for s in outer.stripped_strings if s.strip() and s.strip() != title] if outer else []
+                city = strings[1] if len(strings) > 1 else (strings[0] if strings else "РФ")
+
+                is_remote = any(w in full_text.lower() for w in ("удален", "удалён", "remote"))
+                fmt = "Удаленка" if is_remote else "Офис/вахта"
+
+                slug = href.rstrip("/").split("/")[-1]
+                ext_id = slug.split("-")[0] if "-" in slug else slug
+                link = f"{base_url}/{href}"
+
+                if self.save_vacancy("gazprom", ext_id, title, city, fmt, "Не указана", link):
+                    added += 1
+
+            if new_on_page == 0:
+                break
+            time.sleep(0.3)
+
+        self.stdout.write(f"  Газпром: добавлено новых {added}")
+        
+    def parse_polyus(self):
+        self.stdout.write("18 Парсинг Полюса...")
+        base_url = "https://career." + "polyus.com"
+        added = 0
+        seen = set()
+
+        for page in range(1, 20):
+            params = {"PAGEN_1": page} if page > 1 else {}
+            r = cffi_requests.get(f"{base_url}/vacancies/", params=params, impersonate="chrome", verify=False, timeout=15)
+            r.encoding = "utf-8"
+            if r.status_code != 200:
+                break
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.find_all("a", class_="card-result__link", href=True)
+            if not cards:
+                break
+
+            new_on_page = 0
+            for card in cards:
+                href = card["href"]
+                if href in seen:
+                    continue
+                seen.add(href)
+                new_on_page += 1
+
+                h3 = card.find(class_="card-result__title")
+                title = h3.get_text(strip=True) if h3 else ""
+                if not title:
+                    continue
+
+                full_text = " ".join(card.stripped_strings)
+                if not is_relevant(f"{title} {full_text}", self.kw, self.sw):
+                    continue
+
+                strings = [s.strip() for s in card.stripped_strings if s.strip()]
+                city = strings[-1] if strings else "РФ"
+                is_remote = any(w in full_text.lower() for w in ("удален", "удалён", "remote"))
+                fmt = "Удаленка" if is_remote else "Офис/вахта"
+
+                ext_id = href.rstrip("/").split("/")[-1]
+                link = base_url + href
+
+                if self.save_vacancy("polyus", ext_id, title, city, fmt, "Не указана", link):
+                    added += 1
+
+            if new_on_page == 0:
+                break
+            time.sleep(0.3)
+
+        self.stdout.write(f"  Полюс: добавлено новых {added}")
+
+    def parse_nornickel(self):
+        self.stdout.write("19 Парсинг Норникеля...")
+        base_url = "https://career." + "nornickel.ru"
+        urls = [f"{base_url}/vacancies/", f"{base_url}/vacancies/it/"]
+        added = 0
+        seen = set()
+
+        for start_url in urls:
+            for page in range(1, 15):
+                params = {"PAGEN_1": page} if page > 1 else {}
+                r = requests.get(start_url, params=params, headers=HEADERS, verify=False, timeout=15)
+                r.encoding = "utf-8"
+                if r.status_code != 200:
+                    break
+
+                soup = BeautifulSoup(r.text, "html.parser")
+                cards = soup.find_all("a", class_="filter-app__result", href=True)
+                if not cards:
+                    break
+
+                new_on_page = 0
+                for card in cards:
+                    href = card["href"]
+                    if href in seen:
+                        continue
+                    seen.add(href)
+                    new_on_page += 1
+
+                    name_el = card.find(class_="filter-app__result-name")
+                    title = name_el.get_text(strip=True) if name_el else ""
+                    if not title:
+                        continue
+
+                    full_text = " ".join(card.stripped_strings)
+                    if not is_relevant(f"{title} {full_text}", self.kw, self.sw):
+                        continue
+
+                    sal_el = card.find(class_="filter-app__result-salary-info")
+                    sal = " ".join(sal_el.stripped_strings) if sal_el else "Не указана"
+
+                    strings = [s.strip() for s in card.stripped_strings if s.strip()]
+                    city = strings[-3] if len(strings) >= 3 else "РФ"
+                    is_remote = any(w in full_text.lower() for w in ("удален", "удалён", "remote"))
+                    fmt = "Удаленка" if is_remote else "Офис/вахта"
+
+                    slug = href.rstrip("/").split("/")[-1]
+                    ext_id = slug.split("-")[0] if "-" in slug else slug
+                    link = base_url + href
+
+                    if self.save_vacancy("nornickel", ext_id, title, city, fmt, sal, link):
+                        added += 1
+
+                if new_on_page == 0:
+                    break
+                time.sleep(0.3)
+
+        self.stdout.write(f"  Норникель: добавлено новых {added}")
+
+    def parse_polymetal(self):
+        self.stdout.write("20 Парсинг Полиметалла...")
+        base_url = "https://www." + "polymetal.ru"
+        api_url = f"{base_url}/api/vacancies/"
+        added = 0
+        seen = set()
+        page = 1
+        total_pages = 1
+
+        while page <= total_pages and page <= 35:
+            params = {
+                "name": "",
+                "city": "",
+                "placement": "",
+                "region": "",
+                "employment": "",
+                "page": page,
+            }
+            r = requests.get(api_url, params=params, headers=HEADERS, verify=False, timeout=15)
+            if r.status_code != 200:
+                break
+
+            data = r.json()
+            total_pages = (data.get("nav") or {}).get("total", 1)
+            items = data.get("items") or []
+            if not items:
+                break
+
+            new_on_page = 0
+            for v in items:
+                ext_id = str(v.get("id") or v.get("code") or "")
+                if not ext_id or ext_id in seen:
+                    continue
+                seen.add(ext_id)
+                new_on_page += 1
+
+                title = (v.get("name") or "").strip()
+                if not is_relevant(title, self.kw, self.sw):
+                    continue
+
+                city = (
+                    (v.get("placement") or {}).get("value")
+                    or (v.get("city") or {}).get("value")
+                    or (v.get("region") or {}).get("value")
+                    or "РФ"
+                )
+                emp = (v.get("employment") or {}).get("value", "").strip()
+                is_remote = any(w in f"{title} {emp}".lower() for w in ("удален", "удалён", "remote"))
+                fmt = "Удаленка" if is_remote else (emp or "Офис/вахта")
+
+                sal_raw = (v.get("salaryFrom") or {}).get("value", "").strip()
+                sal = f"от {sal_raw} ₽" if sal_raw else "Не указана"
+
+                detail_path = v.get("detailPageUrl") or ""
+                hh_link = (v.get("link") or {}).get("value", "")
+                link = (base_url + detail_path) if detail_path else hh_link
+
+                if self.save_vacancy("polymetal", ext_id, title, city, fmt, sal, link):
+                    added += 1
+
+            if new_on_page == 0:
+                break
+            page += 1
+            time.sleep(0.2)
+
+        self.stdout.write(f"  Полиметалл: добавлено новых {added}")
+
+    def parse_rwb(self):
+        self.stdout.write("21 Парсинг Wildberries (RWB)...")
+        base_url = "https://career." + "rwb.ru"
+        api_url = f"{base_url}/hr-crm-api/api/v2/pub/vacancies"
+        limit = 50
+        offset = 0
+        total = 1
+        added = 0
+
+        while offset < total and offset < 1000:
+            r = requests.get(
+                api_url,
+                params={"limit": limit, "offset": offset},
+                headers=HEADERS,
+                verify=False,
+                timeout=15,
+            )
+            if r.status_code != 200:
+                break
+
+            payload = r.json().get("data") or {}
+            total = (payload.get("range") or {}).get("count", 0)
+            items = payload.get("items") or []
+            if not items:
+                break
+
+            for v in items:
+                title = (v.get("name") or "").strip()
+                direction = (v.get("direction_title") or "").strip()
+                role = (v.get("direction_role_title") or "").strip()
+
+                if not is_relevant(f"{title} {direction} {role}", self.kw, self.sw):
+                    continue
+
+                emp_titles = [e.get("title", "") for e in (v.get("employment_types") or []) if e.get("title")]
+                emp_str = ", ".join(emp_titles)
+                is_remote = any("удален" in e.lower() or "удалён" in e.lower() for e in emp_titles)
+                fmt = f"Удаленка ({emp_str})" if is_remote else (emp_str or "Офис/гибрид")
+
+                city = (v.get("city_title") or "").strip() or ("Удалённо" if is_remote else "Москва")
+                ext_id = v["id"]
+                link = f"{base_url}/vacancies/{ext_id}"
+
+                if self.save_vacancy("rwb", ext_id, title, city, fmt, "Не указана", link):
+                    added += 1
+
+            offset += limit
+            time.sleep(0.2)
+
+        self.stdout.write(f"  Wildberries (RWB): добавлено новых {added}")

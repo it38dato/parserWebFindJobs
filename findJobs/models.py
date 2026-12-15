@@ -12,6 +12,17 @@ class Vacancy(models.Model):
         ('rostelecom', 'Ростелеком'),
         ('yandex', 'Яндекс'),
         ('vk', 'VK'),
+        ('kaspersky', 'Лаборатория Касперского'),
+        ('bulat', 'НТЦ БУЛАТ'),
+        ('2gis', '2ГИС'),
+        ('basealt', 'Базальт СПО (Альт)'),
+        ('aviasales', 'Авиасейлс'),
+        ('ink', 'ИНК'),
+        ('gazprom', 'Газпром'),
+        ('polyus', 'Полюс'),
+        ('nornickel', 'Норникель'),
+        ('polymetal', 'Полиметалл'),
+        ('rwb', 'Wildberries (RWB)'),
     ]
 
     company = models.CharField("Компания", max_length=20, choices=COMPANY_CHOICES)

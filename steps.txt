@@ -709,3 +709,35 @@ E: dpkg was interrupted, you must manually run 'sudo dpkg --configure -a' to cor
 wslUbuntu$ sudo dpkg --configure -a && sudo apt-get install -y zip
 wslUbuntu$ zip -r ../job_aggregator_release.zip . -x "*.git*" ".env" "db.sqlite3" "*.log" "staticfiles/*" "*__pycache__*" "*.pyc" "test*" "parser*.py" "steps.txt" "scripts/*" "*.png"
 wslUbuntu$ unzip -l ../job_aggregator_release.zip
+Task:
+Добавить компании Лаборатории Касперского, Булат, 2Гис
+Decision:
+(envParserFindJobs) wslUbuntu$ python3 testBasealt.py
+Статус: 200 | Размер: 51455
+
+HTML вокруг карточки вакансии:
+
+hdeniju-jadra-linux" class="copy-url" title="Скопировать ссылку в буфер обмена"><img src="/typo3conf/ext/ttmpl/Resources/Public/Tmpl2/images/icon_pages3.svg" alt="Копировать" title="Скопировать ссылку в буфер обмена"></a>
+                                    <span class="tooltip-copy" style="display: none;">Cсылка скопирована в&nbsp;буфер обмена</span>
+                                </div>
+                                </div>
+                            </div>
+
+                            <h2>Инженер по сопровождению ядра Linux (Linux Kernel Maintainer)</h2>
+                            <div class="toggle_slide inline">
+                                <div class="toggle_block">
+                                    <p><span style="background-color:transparent;color:#000000;"><strong>Компания «Базальт СПО» —&nbsp;</strong>разработчик российских операционных систем «Альт». Опыт разработки программного обеспечения составляет более 20 лет. В штате компании — более 120 разработчиков, програм
+(envParserFindJobs) wslUbuntu$ docker compose ps
+NAME                            IMAGE                         COMMAND                  SERVICE     CREATED        STATUS                   PORTS
+parserwebfindjobs-db-1          postgres:16-alpine            "docker-entrypoint.s…"   db          13 hours ago   Up 5 minutes (healthy)   5432/tcp
+parserwebfindjobs-scheduler-1   parserwebfindjobs-scheduler   "sh -c 'while true; …"   scheduler   13 hours ago   Up 5 minutes             8000/tcp
+parserwebfindjobs-web-1         parserwebfindjobs-web         "sh -c 'python manag…"   web         13 hours ago   Up 5 minutes             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+(envParserFindJobs) wslUbuntu$ docker compose exec web python manage.py makemigrations
+(envParserFindJobs) wslUbuntu$ docker compose exec web python manage.py migrate
+(envParserFindJobs) wslUbuntu$ docker compose restart web
+(envParserFindJobs) wslUbuntu$ docker compose exec web python manage.py parse_jobs
+(envParserFindJobs) wslUbuntu$ docker compose up -d --build
+(envParserFindJobs) wslUbuntu$ docker compose exec web python manage.py makemigrations
+(envParserFindJobs) wslUbuntu$ docker compose exec web python manage.py migrate
+(envParserFindJobs) wslUbuntu$ docker compose restart web scheduler
+(envParserFindJobs) wslUbuntu$ docker compose exec web python manage.py parse_jobs

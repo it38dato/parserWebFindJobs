@@ -38,10 +38,12 @@ services:
     build: .
     restart: always
     command: >
-      sh -c "while true; do
+      sh -c "python manage.py migrate &&
+             while true; do
                python manage.py parse_jobs;
                sleep 10800;
              done"
+
     volumes:
       - .:/app
     env_file:
